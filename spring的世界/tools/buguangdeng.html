@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机补光灯</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cold-white': 'rgb(24, 140, 252)',
+                        'sweet-girl': 'rgb(255, 188, 204)',
+                        'bright-skin': 'rgb(8, 252, 252)',
+                        'acne-redness': 'rgb(136, 4, 252)',
+                        'hydrating-skin': 'rgb(255, 236, 4)',
+                        'natural-light': 'rgb(255, 255, 255)',
+                        'sunset-light': 'rgb(255, 68, 4)',
+                        'ambience': 'rgb(255, 4, 244)',
+                        'blue-gray': 'rgb(161, 175, 201)',
+                        'pink-heart': 'rgb(255, 105, 180)',
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .color-btn {
+                @apply w-[120px] h-[120px] flex items-center justify-center rounded-lg shadow-md transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-lg active:scale-95 text-black font-medium text-center px-2;
+                border: 3px dashed transparent;
+                background-clip: padding-box;
+                position: relative;
+                overflow: hidden;
+                /* 立体化效果 */
+                transform-style: preserve-3d;
+                perspective: 1000px;
+                box-shadow: 
+                    0 4px 8px rgba(0, 0, 0, 0.1),
+                    0 6px 12px rgba(0, 0, 0, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                    inset 0 -4px 8px rgba(0, 0, 0, 0.2);
+            }
+            
+            /* 3D边缘效果 */
+            .color-btn::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 12px;
+                background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 100%);
+                pointer-events: none;
+            }
+            
+            /* 点击时的凹陷效果 */
+            .color-btn:active::after {
+                background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.2) 100%);
+            }
+            
+            /* 按钮内部高光 */
+            .color-btn::before {
+                content: "";
+                position: absolute;
+                top: -5px;
+                left: -5px;
+                right: -5px;
+                bottom: -5px;
+                background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1);
+                background-size: 400% 400%;
+                z-index: -1;
+                border-radius: 12px;
+                opacity: 0;
+                transition: opacity 0.3s, background-position 3s;
+                /* 3D效果增强 */
+                box-shadow: 
+                    0 8px 16px rgba(0, 0, 0, 0.15),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            }
+            
+            .color-btn:hover::before {
+                opacity: 0.7;
+                animation: gradient 3s ease infinite;
+            }
+            
+            @keyframes gradient {
+                0% {background-position: 0% 50%;}
+                50% {background-position: 100% 50%;}
+                100% {background-position: 0% 50%;}
+            }
+            
+            .light-panel {
+                @apply fixed inset-0 z-0 transition-all duration-500 ease-in-out;
+            }
+            
+            .back-btn {
+                @apply fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-pink-500 cursor-pointer shadow-lg transition-all duration-300 ease-in-out hover:scale-110 active:scale-90 opacity-0 pointer-events-none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 3px dotted white;
+                /* 立体化效果 */
+                box-shadow: 
+                    0 4px 8px rgba(0, 0, 0, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                    inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+            }
+            
+            .back-btn::after {
+                content: "✕";
+                color: white;
+                font-size: 24px;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            }
+            
+            .btn-container {
+                @apply transition-all duration-500 ease-in-out;
+            }
+            
+            .slider-container {
+                @apply fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4 bg-white/80 backdrop-blur-md rounded-xl shadow-lg p-4 opacity-0 pointer-events-none transition-all duration-500 ease-in-out z-20;
+                border: 3px solid #ffb6c1;
+                box-shadow: 
+                    0 0 15px rgba(255, 182, 193, 0.5),
+                    0 4px 8px rgba(0, 0, 0, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+            
+            .slider-container::before {
+                content: "✨";
+                position: absolute;
+                top: -15px;
+                left: 20px;
+                font-size: 20px;
+            }
+            
+            .slider-container::after {
+                content: "✨";
+                position: absolute;
+                top: -15px;
+                right: 20px;
+                font-size: 20px;
+            }
+            
+            .slider-group {
+                @apply flex items-center mb-4;
+            }
+            
+            .slider-label {
+                @apply w-8 font-medium mr-2;
+            }
+            
+            .slider-value {
+                @apply w-12 text-center font-medium;
+            }
+            
+            input[type="range"] {
+                @apply w-full h-2 rounded-lg appearance-none cursor-pointer;
+                border: 1px solid #ffb6c1;
+                /* 立体化效果 */
+                box-shadow: 
+                    inset 0 1px 3px rgba(0, 0, 0, 0.1),
+                    0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            
+            input[type="range"]::-webkit-slider-thumb {
+                @apply appearance-none w-5 h-5 rounded-full shadow cursor-pointer;
+                border: 2px solid white;
+                /* 立体化效果 */
+                box-shadow: 
+                    0 1px 3px rgba(0, 0, 0, 0.3),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+            
+            #redSlider {
+                @apply bg-red-200;
+            }
+            
+            #redSlider::-webkit-slider-thumb {
+                @apply bg-red-500;
+            }
+            
+            #greenSlider {
+                @apply bg-green-200;
+            }
+            
+            #greenSlider::-webkit-slider-thumb {
+                @apply bg-green-500;
+            }
+            
+            #blueSlider {
+                @apply bg-blue-200;
+            }
+            
+            #blueSlider::-webkit-slider-thumb {
+                @apply bg-blue-500;
+            }
+            
+            .return-btn {
+                @apply fixed top-4 left-4 z-30 bg-white/80 backdrop-blur-md rounded-full p-3 shadow-lg hover:bg-white transition-colors duration-300;
+                border: 2px dotted #ffb6c1;
+                /* 立体化效果 */
+                box-shadow: 
+                    0 2px 5px rgba(0, 0, 0, 0.1),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                    inset 0 -2px 5px rgba(0, 0, 0, 0.1);
+            }
+            
+            .cute-corner {
+                position: fixed;
+                width: 50px;
+                height: 50px;
+                z-index: 5;
+                pointer-events: none;
+            }
+            
+            .top-left {
+                top: 0;
+                left: 0;
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ffb6c1" d="M50,0 L100,0 L100,50 C70,50 50,70 50,100 C50,70 30,50 0,50 L0,0 Z"/></svg>');
+                background-size: contain;
+                background-repeat: no-repeat;
+            }
+            
+            .top-right {
+                top: 0;
+                right: 0;
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ffb6c1" d="M50,0 L100,0 L100,50 C70,50 50,70 50,100 C50,70 30,50 0,50 L0,0 Z"/></svg>');
+                background-size: contain;
+                background-repeat: no-repeat;
+                transform: scaleX(-1);
+            }
+            
+            .bottom-left {
+                bottom: 0;
+                left: 0;
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ffb6c1" d="M50,0 L100,0 L100,50 C70,50 50,70 50,100 C50,70 30,50 0,50 L0,0 Z"/></svg>');
+                background-size: contain;
+                background-repeat: no-repeat;
+                transform: scaleY(-1);
+            }
+            
+            .bottom-right {
+                bottom: 0;
+                right: 0;
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23ffb6c1" d="M50,0 L100,0 L100,50 C70,50 50,70 50,100 C50,70 30,50 0,50 L0,0 Z"/></svg>');
+                background-size: contain;
+                background-repeat: no-repeat;
+                transform: scale(-1);
+            }
+            
+            .heart {
+                position: absolute;
+                font-size: 12px;
+                color: pink;
+                animation: float 4s ease-in-out infinite;
+                opacity: 0.7;
+            }
+            
+            @keyframes float {
+                0%, 100% {transform: translateY(0) rotate(0deg);}
+                50% {transform: translateY(-20px) rotate(10deg);}
+            }
+            
+            /* 新增的可爱元素样式 */
+            .sparkle {
+                position: absolute;
+                font-size: 16px;
+                pointer-events: none;
+                animation: sparkle-fall linear forwards;
+                z-index: 100;
+            }
+            
+            @keyframes sparkle-fall {
+                0% {
+                    transform: translateY(-20px) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+            
+            .bubble {
+                position: absolute;
+                border-radius: 50%;
+                background-color: rgba(255, 182, 193, 0.3);
+                pointer-events: none;
+                animation: bubble-float linear forwards;
+            }
+            
+            @keyframes bubble-float {
+                0% {
+                    transform: translateY(0) scale(0.5);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(-100px) scale(1.2);
+                    opacity: 0;
+                }
+            }
+            
+            .confetti {
+                position: absolute;
+                width: 10px;
+                height: 10px;
+                pointer-events: none;
+                animation: confetti-fall 3s linear forwards;
+            }
+            
+            @keyframes confetti-fall {
+                0% {
+                    transform: translateY(-100px) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+            
+            .sticker {
+                position: fixed;
+                font-size: 24px;
+                z-index: 5;
+                pointer-events: none;
+                animation: sticker-bounce 2s infinite alternate;
+            }
+            
+            @keyframes sticker-bounce {
+                from { transform: translateY(0); }
+                to { transform: translateY(-10px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-pink-50 m-0 p-0 min-h-screen flex items-center justify-center">
+    <!-- 可爱角落装饰 -->
+    <div class="cute-corner top-left"></div>
+    <div class="cute-corner top-right"></div>
+    <div class="cute-corner bottom-left"></div>
+    <div class="cute-corner bottom-right"></div>
+    
+    <!-- 新增的可爱贴纸 -->
+    <div class="sticker" style="top: 10%; left: 5%;">🌸</div>
+    <div class="sticker" style="top: 15%; right: 8%;">🐰</div>
+    <div class="sticker" style="bottom: 20%; left: 7%;">🍭</div>
+    <div class="sticker" style="bottom: 15%; right: 5%;">🌈</div>
+    
+    <!-- 漂浮的爱心 -->
+    <div id="hearts-container"></div>
+    
+    <!-- 返回按钮 -->
+    <a href="../tools.html" class="return-btn">
+        <i class="fas fa-arrow-left text-pink-500"></i>
+    </a>
+
+    <div id="lightPanel" class="light-panel bg-white"></div>
+    
+    <div class="btn-container container mx-auto px-4 z-10">
+        <div class="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
+            <button id="btnColdWhite" class="color-btn bg-cold-white">冷白皮</button>
+            <button id="btnSweetGirl" class="color-btn bg-sweet-girl">嫩妹色</button>
+            <button id="btnBrightSkin" class="color-btn bg-bright-skin">提亮肤色</button>
+            <button id="btnAcneRedness" class="color-btn bg-acne-redness">油痘肌红血丝</button>
+            <button id="btnHydratingSkin" class="color-btn bg-hydrating-skin">水光肌</button>
+            <button id="btnNaturalLight" class="color-btn bg-natural-light border border-gray-200">自然光</button>
+            <button id="btnSunsetLight" class="color-btn bg-sunset-light">落日灯</button>
+            <button id="btnAmbience" class="color-btn bg-ambience">氛围感</button>
+            <button id="btnBlueGray" class="color-btn bg-blue-gray">蓝灰</button>
+        </div>
+    </div>
+    
+    <button id="backBtn" class="back-btn"></button>
+    
+    <div id="sliderContainer" class="slider-container">
+        <div class="slider-group">
+            <span class="slider-label text-red-500">R</span>
+            <input type="range" id="redSlider" min="0" max="255" value="255">
+            <span id="redValue" class="slider-value text-red-500">255</span>
+        </div>
+        <div class="slider-group">
+            <span class="slider-label text-green-500">G</span>
+            <input type="range" id="greenSlider" min="0" max="255" value="255">
+            <span id="greenValue" class="slider-value text-green-500">255</span>
+        </div>
+        <div class="slider-group">
+            <span class="slider-label text-blue-500">B</span>
+            <input type="range" id="blueSlider" min="0" max="255" value="255">
+            <span id="blueValue" class="slider-value text-blue-500">255</span>
+        </div>
+    </div>
+
+    <script>
+        // 获取所有元素
+        const lightPanel = document.getElementById('lightPanel');
+        const backBtn = document.getElementById('backBtn');
+        const btnContainer = document.querySelector('.btn-container');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const sliderContainer = document.getElementById('sliderContainer');
+        const redSlider = document.getElementById('redSlider');
+        const greenSlider = document.getElementById('greenSlider');
+        const blueSlider = document.getElementById('blueSlider');
+        const redValue = document.getElementById('redValue');
+        const greenValue = document.getElementById('greenValue');
+        const blueValue = document.getElementById('blueValue');
+        const heartsContainer = document.getElementById('hearts-container');
+        
+        // 创建漂浮的爱心
+        function createHearts() {
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 10 + 8) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // 创建点击特效
+        function createClickEffect(x, y, type) {
+            const effectContainer = document.createElement('div');
+            effectContainer.style.position = 'fixed';
+            effectContainer.style.left = x + 'px';
+            effectContainer.style.top = y + 'px';
+            effectContainer.style.pointerEvents = 'none';
+            effectContainer.style.zIndex = '100';
+            document.body.appendChild(effectContainer);
+            
+            // 随机选择特效类型
+            const effectType = type || Math.floor(Math.random() * 3);
+            
+            if (effectType === 0) {
+                // 星星特效
+                for (let i = 0; i < 8; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.innerHTML = '✨';
+                    sparkle.style.left = (Math.random() * 40 - 20) + 'px';
+                    sparkle.style.top = (Math.random() * 40 - 20) + 'px';
+                    sparkle.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+                    sparkle.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    effectContainer.appendChild(sparkle);
+                }
+            } else if (effectType === 1) {
+                // 泡泡特效
+                for (let i = 0; i < 6; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    bubble.style.width = (Math.random() * 20 + 10) + 'px';
+                    bubble.style.height = bubble.style.width;
+                    bubble.style.left = (Math.random() * 40 - 20) + 'px';
+                    bubble.style.top = (Math.random() * 40 - 20) + 'px';
+                    bubble.style.animationDuration = (Math.random() * 1 + 0.8) + 's';
+                    effectContainer.appendChild(bubble);
+                }
+            } else {
+                // 彩纸特效
+                const colors = ['#ffb6c1', '#ff69b4', '#ff1493', '#ffc0cb', '#db7093'];
+                for (let i = 0; i < 12; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = (Math.random() * 40 - 20) + 'px';
+                    confetti.style.top = (Math.random() * 40 - 20) + 'px';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    confetti.style.animationDuration = (Math.random() * 1 + 1) + 's';
+                    effectContainer.appendChild(confetti);
+                }
+            }
+            
+            // 移除特效容器
+            setTimeout(() => {
+                effectContainer.remove();
+            }, 1500);
+        }
+        
+        // 为每个颜色按钮添加点击事件
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // 获取点击位置
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // 创建点击特效
+                createClickEffect(e.clientX, e.clientY);
+                
+                // 获取按钮背景色
+                const bgColor = getComputedStyle(btn).backgroundColor;
+                // 提取RGB值
+                const rgbArray = bgColor.match(/\d+/g).map(Number);
+                // 设置滑块值
+                redSlider.value = rgbArray[0];
+                greenSlider.value = rgbArray[1];
+                blueSlider.value = rgbArray[2];
+                // 更新显示值
+                updateSliderValues();
+                // 设置面板颜色
+                updatePanelColor();
+                
+                // 隐藏按钮容器
+                btnContainer.style.opacity = '0';
+                btnContainer.style.pointerEvents = 'none';
+                
+                // 显示返回按钮和滑块
+                setTimeout(() => {
+                    backBtn.style.opacity = '1';
+                    backBtn.style.pointerEvents = 'auto';
+                    sliderContainer.style.opacity = '1';
+                    sliderContainer.style.pointerEvents = 'auto';
+                }, 300);
+            });
+        });
+        
+        // 返回按钮事件
+        backBtn.addEventListener('click', (e) => {
+            // 创建点击特效
+            createClickEffect(e.clientX, e.clientY, 0); // 使用星星特效
+            
+            // 隐藏返回按钮和滑块
+            backBtn.style.opacity = '0';
+            backBtn.style.pointerEvents = 'none';
+            sliderContainer.style.opacity = '0';
+            sliderContainer.style.pointerEvents = 'none';
+            
+            // 重置面板颜色
+            lightPanel.style.backgroundColor = 'rgba(255, 255, 255, 0)';
+            
+            // 显示按钮容器
+            setTimeout(() => {
+                btnContainer.style.opacity = '1';
+                btnContainer.style.pointerEvents = 'auto';
+            }, 300);
+        });
+        
+        // 滑块事件
+        redSlider.addEventListener('input', () => {
+            redValue.textContent = redSlider.value;
+            updatePanelColor();
+        });
+        
+        greenSlider.addEventListener('input', () => {
+            greenValue.textContent = greenSlider.value;
+            updatePanelColor();
+        });
+        
+        blueSlider.addEventListener('input', () => {
+            blueValue.textContent = blueSlider.value;
+            updatePanelColor();
+        });
+        
+        // 更新滑块显示值
+        function updateSliderValues() {
+            redValue.textContent = redSlider.value;
+            greenValue.textContent = greenSlider.value;
+            blueValue.textContent = blueSlider.value;
+        }
+        
+        // 更新面板颜色
+        function updatePanelColor() {
+            const r = redSlider.value;
+            const g = greenSlider.value;
+            const b = blueSlider.value;
+            lightPanel.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.8)`;
+        }
+        
+        // 页面加载时重置
+        window.addEventListener('load', () => {
+            lightPanel.style.backgroundColor = 'rgba(255, 255, 255, 0)';
+            backBtn.style.opacity = '0';
+            backBtn.style.pointerEvents = 'none';
+            sliderContainer.style.opacity = '0';
+            sliderContainer.style.pointerEvents = 'none';
+            createHearts();
+            
+            // 添加随机漂浮的云朵
+            for (let i = 0; i < 3; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'sticker';
+                cloud.innerHTML = '☁️';
+                cloud.style.left = Math.random() * 90 + 5 + '%';
+                cloud.style.top = Math.random() * 70 + 15 + '%';
+                cloud.style.fontSize = (Math.random() * 20 + 24) + 'px';
+                cloud.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                document.body.appendChild(cloud);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设计作品 - Spring的小世界</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFD700',
+                        secondary: '#8B4513',
+                        accent: '#87CEEB',
+                        neutral: '#FFF8DC',
+                        dark: '#191970',
+                    },
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+
+            .animate-shimmer {
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                background-size: 200% 100%;
+                animation: shimmer 2s infinite;
+            }
+
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            }
+
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+
+            .parallax {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+
+            .container-centered {
+                max-width: 1200px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .glow {
+                filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
+            }
+
+            .pulse {
+                animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+
+            .rotate-slow {
+                animation: rotate 20s linear infinite;
+            }
+
+            .bounce {
+                animation: bounce 1s infinite;
+            }
+
+            .bounce-once {
+                animation: bounce 1s 1;
+            }
+
+            .bounce-hover {
+                transition: transform 0.2s;
+            }
+
+            .bounce-hover:hover {
+                animation: bounce 0.5s 1;
+            }
+
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes bounce {
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #FFD700, #D2691E, #FFD700);
+            background-size: 400% 400%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            animation: gradient 5s ease infinite;
+        }
+
+        .logo-container:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .design-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        .design-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .design-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .design-card:hover::before {
+            opacity: 1;
+        }
+
+        .design-info {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            transition: bottom 0.3s ease;
+            z-index: 2;
+        }
+
+        .design-card:hover .design-info {
+            bottom: 0;
+        }
+
+        .design-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            margin: 4px;
+            border-radius: 20px;
+            font-size: 12px;
+            background-color: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+        }
+
+        .design-slider {
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .design-slide {
+            scroll-snap-align: start;
+        }
+
+        .design-banner {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+        }
+
+        .design-banner::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to top, #FFF8DC, transparent);
+        }
+
+        .design-detail-content {
+            margin-top: -80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-gap: 1.5rem;
+        }
+
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            @apply px-6 py-2 rounded-full shadow-md transition-all duration-300 flex items-center justify-center;
+        }
+
+        .filter-btn.active {
+            @apply bg-primary text-secondary font-medium;
+        }
+
+        .filter-btn:not(.active) {
+            @apply bg-white/50 text-dark hover:bg-white/70;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+
+<body class="font-serif text-dark bg-neutral overflow-x-hidden">
+    <!-- 粒子背景 -->
+    <div id="particles-js" class="fixed inset-0 z-0"></div>
+
+    <div class="container-centered relative z-10 min-h-screen flex flex-col">
+        <!-- 顶部导航栏 -->
+        <header class="sticky top-0 z-50 transition-all duration-300" id="navbar">
+            <div class="glass-effect border-b border-white/20 py-4 px-6 md:px-12 flex items-center justify-between rounded-b-xl">
+                <div class="flex items-center">
+                    <!-- 网站Logo - 带弹跳动态效果 -->
+                    <div class="logo-container mr-3">
+                        <a href="index.html">
+                            <img src="images/logo.png" alt="网站Logo"
+                                class="w-12 h-12 rounded-lg shadow-lg bounce-hover hover:scale-110 transition-transform duration-300 hover:glow"
+                                id="logo">
+                        </a>
+                    </div>
+                    <h1
+                        class="text-[clamp(1.5rem,3vw,2.5rem)] font-script font-bold text-gradient bg-gradient-to-r from-secondary to-primary">
+                        Spring的小世界
+                    </h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-secondary transition-colors duration-300 font-medium">首页</a>
+                    <a href="#" class="text-secondary border-b-2 border-secondary pb-1 font-medium">作品</a>
+                    <a href="#" class="text-dark hover:text-secondary transition-colors duration-300 font-medium">联系我们</a>
+                </nav>
+                <button class="md:hidden text-dark text-2xl">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 设计作品页面头部 -->
+        <section class="design-banner relative my-6 rounded-2xl shadow-xl overflow-hidden">
+            <img src="images/sheji.jpg" alt="设计作品页面横幅" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+            <div class="absolute bottom-20 left-0 right-0 px-6 md:px-12">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-script font-bold text-white text-shadow mb-4">设计作品</h2>
+                    <p class="text-white/90 text-lg md:text-xl max-w-2xl">探索精心设计的视觉艺术作品，每一件都展现独特的创意与审美</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 海报照片展示和视频播放展示区域 -->
+        <section class="design-detail-content bg-neutral rounded-2xl shadow-lg p-6 md:p-12">
+            <div class="grid grid-cols-2 gap-8">
+                <!-- 海报照片展示区域 -->
+                <div class="col-span-1">
+                    <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-script font-bold text-secondary mb-4">海报照片展示</h3>
+                    <div class="grid grid-cols-1 gap-4">
+                        <img src="images/biliansheng.jpg" alt="海报1" class="w-full h-auto object-cover">
+                        <img src="images/biliansheng2.jpg" alt="海报2" class="w-full h-auto object-cover">
+                        <img src="images/xiaokuihua.jpg" alt="海报3" class="w-full h-auto object-cover">
+                        <img src="images/HBN.jpg" alt="海报4" class="w-full h-auto object-cover">
+                        <img src="images/bingdao.jpg" alt="海报5" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+                <!-- 视频播放展示区域 -->
+                <div class="col-span-1">
+                    <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-script font-bold text-secondary mb-4">视频播放展示</h3>
+                    <video width="100%" controls>
+                        <source src="video/lijiangwanshui.mp4" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                    </video>
+                </div>
+            </div>
+        </section>
+
+        <!-- 特色区域 -->
+        <section class="py-10 bg-secondary text-white rounded-2xl shadow-lg my-6">
+            <div class="container mx-auto px-6 md:px-12">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="text-center transform transition-all duration-300 hover:scale-105">
+                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-float">
+                            <i class="fa fa-paint-brush text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4">创意设计</h3>
+                        <p class="text-white/70">每一件作品都蕴含着独特的创意和灵感，展现非凡的视觉体验</p>
+                    </div>
+
+                    <div class="text-center transform transition-all duration-300 hover:scale-105">
+                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-float"
+                            style="animation-delay: 0.5s">
+                            <i class="fa fa-desktop text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4">现代美学</h3>
+                        <p class="text-white/70">融合现代设计理念和审美趋势，打造富有时代感的视觉作品</p>
+                    </div>
+
+                    <div class="text-center transform transition-all duration-300 hover:scale-105">
+                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-float"
+                            style="animation-delay: 1s">
+                            <i class="fa fa-lightbulb-o text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4">文化传承</h3>
+                        <p class="text-white/70">通过设计的力量，促进传统文化的传承与创新发展</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="py-10 bg-dark text-white rounded-t-2xl shadow-lg">
+            <div class="container mx-auto px-6 md:px-12">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-8 md:mb-0">
+                        <h3 class="font-script text-2xl mb-4">Spring的小世界</h3>
+                        <p class="text-white/60">Spring的小世界，尽情来探索吧</p>
+                    </div>
+
+                    <div class="flex space-x-6 mb-8 md:mb-0">
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-pinterest"></i>
+                        </a>
+                    </div>
+
+                    <div class="text-center md:text-right">
+                        <p class="text-white/60 mb-2">友情链接：</p>
+                        <div class="flex flex-wrap justify-center md:justify-end gap-2">
+                            <a href="https://gldx.cn" target="_blank" class="text-primary hover:text-white transition-colors duration-300">给力大象</a>
+                            <span class="text-white/30">|</span>
+                            <a href="https://www.doubao.com/chat/" target="_blank" class="text-primary hover:text-white transition-colors duration-300">豆包</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-white/10 mt-10 pt-8 text-center text-white/40 text-sm">
+                    <p>&copy; 2023 Spring的小世界. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 粒子背景初始化
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#FFD700" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#FFD700",
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "grab" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-primary/90');
+                navbar.classList.remove('py-4');
+                navbar.classList.add('py-2');
+            } else {
+                navbar.classList.remove('bg-primary/90');
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Logo动态效果
+        const logo = document.getElementById('logo');
+
+        // 页面加载时的弹跳效果
+        window.addEventListener('load', function () {
+            // 页面加载时的弹跳效果
+            setTimeout(() => {
+                logo.classList.add('bounce-once');
+            }, 500);
+
+            // 随机时间的弹跳效果
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    logo.classList.add('bounce-once');
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+
+</html>

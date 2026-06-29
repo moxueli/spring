@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桂林旅游专注力训练游戏 - 可爱版</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Ma Shan Zheng', 'Comic Sans MS', cursive, sans-serif;
+            color: #333;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 多彩边框装饰 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 15px;
+            background: linear-gradient(90deg, 
+                #ff9a9e 0%, 
+                #fad0c4 20%, 
+                #fbc2eb 40%, 
+                #a6c1ee 60%, 
+                #84fab0 80%, 
+                #8fd3f4 100%);
+            z-index: 100;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 15px;
+            background: linear-gradient(90deg, 
+                #ff9a9e 0%, 
+                #fad0c4 20%, 
+                #fbc2eb 40%, 
+                #a6c1ee 60%, 
+                #84fab0 80%, 
+                #8fd3f4 100%);
+            z-index: 100;
+        }
+
+        /* 侧边装饰元素 */
+        .decoration {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.2;
+            z-index: -1;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        .decoration:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .decoration:nth-child(2) {
+            top: 20%;
+            right: 5%;
+            animation-delay: 1s;
+        }
+
+        .decoration:nth-child(3) {
+            bottom: 15%;
+            left: 8%;
+            animation-delay: 2s;
+        }
+
+        .decoration:nth-child(4) {
+            bottom: 25%;
+            right: 7%;
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        #game-container {
+            background-color: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            border: 3px solid #ffd6e0;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255,214,224,0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(166,193,238,0.2) 0%, transparent 20%);
+            overflow: hidden;
+        }
+
+        #game-container::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dashed rgba(255, 182, 193, 0.6);
+            border-radius: 30px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1 {
+            color: #ff6b88;
+            margin-bottom: 25px;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff9a9e, #fbc2eb, #a6c1ee);
+            border-radius: 5px;
+        }
+
+        #buttons {
+            display: flex;
+            gap: 40px;
+            margin: 30px 0;
+            justify-content: center;
+        }
+
+        .cute-button {
+            width: 100px;
+            height: 100px;
+            border: none;
+            cursor: pointer;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cute-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .cute-button:active {
+            transform: scale(0.95);
+        }
+
+        #blue-button {
+            background: linear-gradient(135deg, #70c1ff, #4dabf7);
+            color: white;
+        }
+
+        #blue-button::after {
+            content: "🐳";
+            position: absolute;
+            font-size: 40px;
+        }
+
+        #red-button {
+            background: linear-gradient(135deg, #ff7676, #f54b4b);
+            color: white;
+        }
+
+        #red-button::after {
+            content: "🍓";
+            position: absolute;
+            font-size: 40px;
+        }
+
+        #score, #timer {
+            font-size: 26px;
+            margin: 20px 0;
+            color: #555;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #prompt {
+            margin: 25px 0;
+            font-size: 24px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px dashed #aaa;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.8), rgba(255,255,255,0.8));
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        #prompt::before {
+            content: "✨";
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            font-size: 20px;
+        }
+
+        #prompt::after {
+            content: "✨";
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            font-size: 20px;
+        }
+
+        #start-button {
+            padding: 15px 40px;
+            font-size: 22px;
+            border: none;
+            background: linear-gradient(135deg, #ff9e7d, #ff7b54);
+            color: white;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+
+        #start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #start-button:active {
+            transform: translateY(1px);
+        }
+
+        #start-button::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        #start-button:hover::after {
+            left: 100%;
+        }
+
+        #start-button:disabled {
+            background: linear-gradient(135deg, #cccccc, #aaaaaa);
+            transform: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #image-container {
+            margin: 30px 0;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8f9fa;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            border: 2px dashed #ccc;
+        }
+
+        #image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            object-fit: contain;
+        }
+
+        #back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            background: linear-gradient(135deg, #a5d8ff, #74c0fc);
+            color: white;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+
+        #back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: fall 3s linear forwards;
+            z-index: 10;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .face {
+            position: absolute;
+            font-size: 50px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 5;
+        }
+
+        .correct .face {
+            opacity: 1;
+        }
+
+        .incorrect .face {
+            opacity: 1;
+        }
+
+        /* 音乐播放器样式 */
+        #music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff9a9e, #fbc2eb);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        #music-player:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #music-player::before {
+            content: "🎵";
+            font-size: 30px;
+        }
+
+        #music-player.playing::before {
+            content: "🔊";
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            #game-container {
+                padding: 30px 20px;
+                width: 95%;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            #buttons {
+                gap: 20px;
+            }
+            
+            .cute-button {
+                width: 80px;
+                height: 80px;
+            }
+            
+            #prompt {
+                font-size: 20px;
+                min-height: 80px;
+                padding: 15px;
+            }
+            
+            #image-container {
+                height: 250px;
+            }
+
+            #music-player {
+                width: 50px;
+                height: 50px;
+                bottom: 15px;
+                right: 15px;
+            }
+
+            #music-player::before {
+                font-size: 25px;
+            }
+        }
+
+        /* 加载动画 */
+        @keyframes bounceIn {
+            from, 20%, 40%, 60%, 80%, to {
+                animation-timing-function: cubic-bezier(0.215, 0.610, 0.355, 1.000);
+            }
+            0% {
+                opacity: 0;
+                transform: scale3d(.3, .3, .3);
+            }
+            20% {
+                transform: scale3d(1.1, 1.1, 1.1);
+            }
+            40% {
+                transform: scale3d(.9, .9, .9);
+            }
+            60% {
+                opacity: 1;
+                transform: scale3d(1.03, 1.03, 1.03);
+            }
+            80% {
+                transform: scale3d(.97, .97, .97);
+            }
+            to {
+                opacity: 1;
+                transform: scale3d(1, 1, 1);
+            }
+        }
+
+        @keyframes tada {
+            from {
+                transform: scale3d(1, 1, 1);
+            }
+            10%, 20% {
+                transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg);
+            }
+            30%, 50%, 70%, 90% {
+                transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg);
+            }
+            40%, 60%, 80% {
+                transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg);
+            }
+            to {
+                transform: scale3d(1, 1, 1);
+            }
+        }
+
+        @keyframes blink {
+            to {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 装饰元素 -->
+    <div class="decoration">🌸</div>
+    <div class="decoration">🌼</div>
+    <div class="decoration">🌺</div>
+    <div class="decoration">🌻</div>
+
+    <div id="game-container">
+        <button id="back-button">← 返回</button>
+        <h1>桂林旅游专注力训练 🎮</h1>
+        <button id="start-button">开始游戏 🎯</button>
+        <div id="prompt">准备好开始桂林之旅了吗？点击开始按钮！</div>
+        <div id="buttons">
+            <button id="blue-button" class="cute-button" disabled></button>
+            <button id="red-button" class="cute-button" disabled></button>
+        </div>
+        <div id="score">✨ 分数: 0</div>
+        <div id="timer">⏱️ 剩余时间: 60秒</div>
+        <div id="image-container"></div>
+    </div>
+
+    <!-- 音乐播放器 -->
+    <div id="music-player" title="播放/暂停背景音乐"></div>
+
+    <!-- 音频元素 -->
+    <audio id="bg-music" loop>
+        <source src="audio/zhuanzhuli.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="correct-sound">
+        <source src="audio/zhengque.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="wrong-sound">
+        <source src="audio/cuowu.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const blueButton = document.getElementById('blue-button');
+        const redButton = document.getElementById('red-button');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const promptDisplay = document.getElementById('prompt');
+        const imageContainer = document.getElementById('image-container');
+        const backButton = document.getElementById('back-button');
+        const gameContainer = document.getElementById('game-container');
+        const musicPlayer = document.getElementById('music-player');
+        const bgMusic = document.getElementById('bg-music');
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+
+        let score = 0;
+        let timeLeft = 60;
+        let timer;
+        let isGameRunning = false;
+
+        // 可爱表情
+        const happyFaces = ['😊', '😄', '🤩', '🥳', '🎉', '🌟', '🌈'];
+        const sadFaces = ['😢', '😭', '😔', '😞', '🙁', '💔', '☔'];
+
+        // 桂林景点图片 (替换为实际图片URL)
+        const images = {
+            '漓江': 'https://img.zcool.cn/community/01e5f55d1560fba8012187f4b1a2f4.jpg@1280w_1l_2o_100sh.jpg',
+            '阳朔': 'https://img.zcool.cn/community/01f0b45d1560fba8012187f4a4a3e9.jpg@1280w_1l_2o_100sh.jpg',
+            '龙脊梯田': 'https://img.zcool.cn/community/01a5a85d1560fba8012187f4a9a3e9.jpg@1280w_1l_2o_100sh.jpg',
+            '桂林市区': 'https://img.zcool.cn/community/01d5c85d1560fba8012187f4a9a3e9.jpg@1280w_1l_2o_100sh.jpg'
+        };
+
+        startButton.addEventListener('click', startTraining);
+        backButton.addEventListener('click', () => {
+            window.location.href = 'games.html';
+        });
+
+        // 音乐播放器控制
+        musicPlayer.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicPlayer.classList.add('playing');
+            } else {
+                bgMusic.pause();
+                musicPlayer.classList.remove('playing');
+            }
+        });
+
+        // 尝试自动播放音乐（需要用户交互后）
+        document.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    musicPlayer.classList.add('playing');
+                }).catch(error => {
+                    // 自动播放被阻止
+                    console.log('Autoplay prevented:', error);
+                });
+            }
+        }, { once: true });
+
+        function startTraining() {
+            isGameRunning = true;
+            startButton.disabled = true;
+            blueButton.disabled = false;
+            redButton.disabled = false;
+            score = 0;
+            timeLeft = 60;
+            scoreDisplay.textContent = `✨ 分数: ${score}`;
+            timerDisplay.textContent = `⏱️ 剩余时间: ${timeLeft}秒`;
+            showPrompt();
+            timer = setInterval(updateTimer, 1000);
+            
+            // 添加开始动画
+            gameContainer.style.animation = 'none';
+            void gameContainer.offsetWidth; // 触发重绘
+            gameContainer.style.animation = 'bounceIn 0.8s';
+            
+            // 添加开始特效
+            createConfetti(30);
+        }
+
+        function showPrompt() {
+            const prompts = [
+                '请点击蓝色，想象漓江的秀丽 🐬',
+                '请点击红色，感受阳朔的热情 🍓',
+                '不要点蓝色，避开龙脊梯田的雨季 ☔',
+                '不要点红色，远离桂林市区的喧嚣 🚗'
+            ];
+            const randomIndex = Math.floor(Math.random() * prompts.length);
+            const prompt = prompts[randomIndex];
+            promptDisplay.textContent = prompt;
+            showImage(prompt);
+            
+            // 添加提示动画
+            promptDisplay.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                promptDisplay.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        function showImage(prompt) {
+            let imageKey = '';
+            if (prompt.includes('漓江')) {
+                imageKey = '漓江';
+            } else if (prompt.includes('阳朔')) {
+                imageKey = '阳朔';
+            } else if (prompt.includes('龙脊梯田')) {
+                imageKey = '龙脊梯田';
+            } else if (prompt.includes('桂林市区')) {
+                imageKey = '桂林市区';
+            }
+            
+            if (imageKey && images[imageKey]) {
+                imageContainer.innerHTML = `<img src="${images[imageKey]}" alt="${imageKey}">`;
+                
+                // 图片加载动画
+                const img = imageContainer.querySelector('img');
+                img.style.opacity = '0';
+                img.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    img.style.transition = 'all 0.5s ease';
+                    img.style.opacity = '1';
+                    img.style.transform = 'scale(1)';
+                }, 50);
+            } else {
+                imageContainer.innerHTML = '';
+            }
+        }
+
+        blueButton.addEventListener('click', () => handleClick('blue'));
+        redButton.addEventListener('click', () => handleClick('red'));
+
+        function handleClick(color) {
+            if (!isGameRunning) return;
+            
+            const prompt = promptDisplay.textContent;
+            let isCorrect = false;
+            
+            if (
+                (prompt.includes('请点击蓝色') && color === 'blue') ||
+                (prompt.includes('请点击红色') && color === 'red') ||
+                (prompt.includes('不要点蓝色') && color === 'red') ||
+                (prompt.includes('不要点红色') && color === 'blue')
+            ) {
+                isCorrect = true;
+                score++;
+                createConfetti(20);
+                showFeedback(true);
+                // 播放正确音效
+                correctSound.currentTime = 0;
+                correctSound.play();
+            } else {
+                score = Math.max(0, score - 1);
+                showFeedback(false);
+                // 播放错误音效
+                wrongSound.currentTime = 0;
+                wrongSound.play();
+            }
+            
+            // 分数更新效果
+            scoreDisplay.textContent = `✨ 分数: ${score}`;
+            scoreDisplay.style.color = isCorrect ? '#4CAF50' : '#F44336';
+            scoreDisplay.style.fontWeight = 'bold';
+            scoreDisplay.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                scoreDisplay.style.color = '#555';
+                scoreDisplay.style.fontWeight = 'normal';
+                scoreDisplay.style.transform = 'scale(1)';
+            }, 500);
+            
+            showPrompt();
+        }
+
+        function showFeedback(isCorrect) {
+            const button = isCorrect ? 
+                (promptDisplay.textContent.includes('蓝色') ? blueButton : redButton) :
+                (promptDisplay.textContent.includes('蓝色') ? redButton : blueButton);
+                
+            button.classList.add(isCorrect ? 'correct' : 'incorrect');
+            
+            const face = document.createElement('div');
+            face.className = 'face';
+            face.textContent = isCorrect ? 
+                happyFaces[Math.floor(Math.random() * happyFaces.length)] :
+                sadFaces[Math.floor(Math.random() * sadFaces.length)];
+            face.style.top = '-50px';
+            face.style.left = '50%';
+            face.style.transform = 'translateX(-50%)';
+            button.appendChild(face);
+            
+            // 按钮点击效果
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 200);
+            
+            setTimeout(() => {
+                button.classList.remove('correct', 'incorrect');
+                if (button.contains(face)) {
+                    button.removeChild(face);
+                }
+            }, 1000);
+        }
+
+        function createConfetti(count = 15) {
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.width = Math.random() * 15 + 5 + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+
+        function updateTimer() {
+            if (timeLeft > 0) {
+                timeLeft--;
+                timerDisplay.textContent = `⏱️ 剩余时间: ${timeLeft}秒`;
+                
+                // 时间紧迫时改变颜色和效果
+                if (timeLeft <= 10) {
+                    timerDisplay.style.color = '#FF5722';
+                    timerDisplay.style.fontWeight = 'bold';
+                    
+                    // 添加闪烁效果
+                    if (timeLeft <= 5) {
+                        timerDisplay.style.animation = 'blink 0.8s infinite';
+                    }
+                }
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            clearInterval(timer);
+            isGameRunning = false;
+            startButton.disabled = false;
+            blueButton.disabled = true;
+            redButton.disabled = true;
+            
+            let message = '';
+            let emoji = '';
+            if (score >= 15) {
+                message = `太棒了！你得了${score}分！桂林欢迎你！`;
+                emoji = '🌟🌟🌟';
+            } else if (score >= 10) {
+                message = `不错哦！${score}分！再来一次会更好！`;
+                emoji = '✨';
+            } else {
+                message = `加油！你得了${score}分！多练习会更棒！`;
+                emoji = '💪';
+            }
+            
+            promptDisplay.textContent = `${message} ${emoji}`;
+            imageContainer.innerHTML = '';
+            timerDisplay.textContent = '游戏结束';
+            timerDisplay.style.color = '#555';
+            timerDisplay.style.fontWeight = 'normal';
+            timerDisplay.style.animation = 'none';
+            
+            // 游戏结束动画和特效
+            gameContainer.style.animation = 'none';
+            void gameContainer.offsetWidth;
+            gameContainer.style.animation = 'tada 1s';
+            
+            if (score >= 10) {
+                createConfetti(30);
+            }
+        }
+    </script>
+</body>
+
+</html>

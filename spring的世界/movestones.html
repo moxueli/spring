@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可爱石头小游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .shape-transition {
+                transition: all 1s ease-in-out;
+            }
+
+            .triangle {
+                width: 0;
+                height: 0;
+                border-left: calc(var(--size) / 2) solid transparent;
+                border-right: calc(var(--size) / 2) solid transparent;
+                border-bottom: calc(var(--size) * 0.866) solid;
+            }
+
+            .star {
+                position: relative;
+                display: block;
+                width: 0px;
+                height: 0px;
+                border-right: calc(var(--size) / 2) solid transparent;
+                border-bottom: calc(var(--size) * 0.35) solid;
+                border-left: calc(var(--size) / 2) solid transparent;
+                transform: rotate(35deg);
+            }
+
+            .star:before {
+                border-bottom: calc(var(--size) * 0.38) solid;
+                border-left: calc(var(--size) * 0.15) solid transparent;
+                border-right: calc(var(--size) * 0.15) solid transparent;
+                position: absolute;
+                height: 0;
+                width: 0;
+                top: calc(var(--size) * -0.23);
+                left: calc(var(--size) * -0.32);
+                display: block;
+                content: '';
+                transform: rotate(-35deg);
+            }
+
+            .star:after {
+                position: absolute;
+                display: block;
+                top: calc(var(--size) * 0.03);
+                left: calc(var(--size) * -0.53);
+                width: 0px;
+                height: 0px;
+                border-right: calc(var(--size) / 2) solid transparent;
+                border-bottom: calc(var(--size) * 0.35) solid;
+                border-left: calc(var(--size) / 2) solid transparent;
+                transform: rotate(-70deg);
+                content: '';
+            }
+
+            .dragging {
+                cursor: grabbing;
+                opacity: 0.8;
+                transform: scale(1.05);
+                z-index: 100;
+                filter: drop-shadow(0 0 8px rgba(0,0,0,0.3));
+            }
+
+            .slider {
+                -webkit-appearance: none;
+                height: 10px;
+                border-radius: 5px;
+                background: #ddd;
+                outline: none;
+            }
+
+            .slider::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #FF85A2;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .slider::-webkit-slider-thumb:hover {
+                transform: scale(1.2);
+            }
+
+            .slider::-moz-range-thumb {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #FF85A2;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                border: none;
+            }
+
+            .slider::-moz-range-thumb:hover {
+                transform: scale(1.2);
+            }
+            
+            .stone-3d {
+                position: relative;
+                border-radius: 50%;
+                box-shadow: 
+                    inset 0.2em -0.2em 0.3em rgba(0,0,0,0.2),
+                    inset -0.2em 0.2em 0.3em rgba(255,255,255,0.2),
+                    0.4em 0.4em 0.8em rgba(0,0,0,0.2);
+                transition: all 0.3s ease;
+                touch-action: none;
+                user-select: none;
+            }
+            
+            .stone-3d:hover {
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 
+                    inset 0.2em -0.2em 0.3em rgba(0,0,0,0.2),
+                    inset -0.2em 0.2em 0.3em rgba(255,255,255,0.2),
+                    0.6em 0.6em 1.2em rgba(0,0,0,0.3);
+            }
+            
+            .stone-3d:active {
+                transform: translateY(0) scale(0.95);
+            }
+            
+            .cute-border {
+                border: 8px solid #FFD6E0;
+                border-image: repeating-linear-gradient(45deg, #FF85A2, #FF85A2 10px, #FFD6E0 10px, #FFD6E0 20px) 10;
+                position: relative;
+            }
+            
+            .cute-border:before {
+                content: "";
+                position: absolute;
+                top: -12px;
+                left: -12px;
+                right: -12px;
+                bottom: -12px;
+                border: 4px dotted #FFC0CB;
+                border-radius: 16px;
+                pointer-events: none;
+            }
+            
+            .decoration {
+                position: absolute;
+                z-index: -1;
+                opacity: 0.6;
+            }
+            
+            .heart {
+                color: #FF85A2;
+                animation: float 4s ease-in-out infinite;
+            }
+            
+            .star {
+                color: #FFD166;
+                animation: float 5s ease-in-out infinite;
+            }
+            
+            @keyframes float {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-10px); }
+            }
+
+            /* 音乐播放器样式 */
+            .music-player {
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                width: 50px;
+                height: 50px;
+                background-color: #FF85A2;
+                border-radius: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                z-index: 1000;
+                transition: all 0.3s ease;
+            }
+            
+            .music-player:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            }
+            
+            .music-player i {
+                color: white;
+                font-size: 1.5rem;
+            }
+            
+            .music-player.playing {
+                animation: pulse 1.5s infinite;
+            }
+            
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-pink-50 min-h-screen relative overflow-x-hidden">
+    <!-- 装饰元素 -->
+    <div class="decoration heart text-4xl top-10 left-10"><i class="fas fa-heart"></i></div>
+    <div class="decoration star text-3xl top-20 right-10 animation-delay-500"><i class="fas fa-star"></i></div>
+    <div class="decoration heart text-5xl bottom-20 left-20 animation-delay-1000"><i class="fas fa-heart"></i></div>
+    <div class="decoration star text-2xl bottom-10 right-20 animation-delay-1500"><i class="fas fa-star"></i></div>
+    
+    <!-- 返回跳转按钮 -->
+    <a href="games.html" class="fixed top-4 left-4 px-4 py-2 bg-pink-400 text-white rounded-full hover:bg-pink-500 shadow-md transform hover:scale-105 transition-all flex items-center">
+        <i class="fas fa-arrow-left mr-2"></i>返回游戏列表
+    </a>
+    
+    <!-- 页面标题 -->
+    <header class="w-full py-6 bg-gradient-to-r from-pink-400 to-purple-400 shadow-lg cute-border mx-4 mt-4">
+        <div class="container mx-auto px-4">
+            <h1 class="text-[clamp(2rem,5vw,3.75rem)] font-bold text-white text-center transition-all duration-500 hover:scale-105">
+                <i class="fas fa-gem mr-2"></i>可爱石头小游戏
+            </h1>
+            
+            <!-- 新增按钮和形状选择器 -->
+            <div class="flex flex-col sm:flex-row justify-center items-center mt-4 gap-4">
+                <select id="shape-selector"
+                    class="px-4 py-2 rounded-full border-2 border-pink-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 text-pink-700 font-medium">
+                    <option value="square">正方形</option>
+                    <option value="circle">圆形</option>
+                    <option value="triangle">三角形</option>
+                    <option value="star">星形</option>
+                </select>
+                
+                <button id="add-shape-btn"
+                    class="px-6 py-3 bg-green-400 hover:bg-green-500 text-white font-semibold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-50 shadow-md flex items-center">
+                    <i class="fa fa-plus-circle mr-2"></i>新增
+                </button>
+                
+                <button id="random-shapes-btn"
+                    class="px-6 py-3 bg-purple-400 hover:bg-purple-500 text-white font-semibold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-opacity-50 shadow-md flex items-center">
+                    <i class="fa fa-random mr-2"></i>随机生成
+                </button>
+                
+                <button id="undo-btn"
+                    class="px-6 py-3 bg-red-400 hover:bg-red-500 text-white font-semibold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-50 shadow-md flex items-center">
+                    <i class="fa fa-undo mr-2"></i>撤销
+                </button>
+            </div>
+
+            <!-- 大小调节滑块 -->
+            <div class="mt-6 px-4 max-w-md mx-auto">
+                <div class="flex justify-between mb-2">
+                    <span class="text-white font-medium"><i class="fas fa-search-minus"></i> 小</span>
+                    <span class="text-white font-medium">大 <i class="fas fa-search-plus"></i></span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fa fa-minus text-white mr-2"></i>
+                    <input type="range" id="size-slider" min="24" max="100" value="66" class="slider w-full">
+                    <i class="fa fa-plus text-white ml-2"></i>
+                </div>
+                <p class="text-center text-white mt-2 text-sm">大小: <span id="size-value">66</span>px</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- 游戏区域 -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-2xl shadow-xl p-6 max-w-3xl mx-auto transition-all duration-500 hover:shadow-2xl cute-border">
+            <!-- 游戏棋盘 -->
+            <div id="game-board" class="grid grid-cols-4 gap-4 mb-8 bg-pink-50 p-4 rounded-xl min-h-[200px]">
+                <!-- 石头将通过JS动态生成 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- 形状容器 -->
+    <div id="shape-container" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+
+    <!-- 音乐播放器 -->
+    <div id="music-player" class="music-player" title="播放背景音乐">
+        <i class="fas fa-music"></i>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="mt-auto py-6 bg-gradient-to-r from-pink-400 to-purple-400 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-pink-100">© 2025 可爱石头小游戏</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 游戏初始化
+            const gameBoard = document.getElementById('game-board');
+            const addShapeBtn = document.getElementById('add-shape-btn');
+            const randomShapesBtn = document.getElementById('random-shapes-btn');
+            const undoBtn = document.getElementById('undo-btn');
+            const shapeSelector = document.getElementById('shape-selector');
+            const shapeContainer = document.getElementById('shape-container');
+            const sizeSlider = document.getElementById('size-slider');
+            const sizeValue = document.getElementById('size-value');
+            let stones = [];
+            let targetOrder = [];
+            const stoneCount = 8;
+            let currentDraggingElement = null;
+            let offsetX, offsetY;
+            let currentSize = parseInt(sizeSlider.value);
+            let shapeHistory = [];
+
+            // 糖果色系
+            const candyColors = [
+                '#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', 
+                '#B5EAD7', '#C7CEEA', '#F8B195', '#F67280', 
+                '#C06C84', '#6C5B7B', '#355C7D', '#A8E6CE', 
+                '#DCEDC2', '#FFD3B5', '#FFAAA6', '#FF8C94'
+            ];
+
+            // 更新大小显示
+            sizeSlider.addEventListener('input', function () {
+                currentSize = parseInt(this.value);
+                sizeValue.textContent = currentSize;
+            });
+
+            // 初始化游戏
+            function initGame() {
+                gameBoard.innerHTML = '';
+                stones = [];
+                targetOrder = [];
+
+                for (let i = 1; i <= stoneCount; i++) {
+                    targetOrder.push(i);
+                    stones.push(i);
+                }
+
+                stones.sort(() => Math.random() - 0.5);
+
+                stones.forEach((stone, index) => {
+                    const stoneElement = document.createElement('div');
+                    stoneElement.className = 'stone-3d flex items-center justify-center text-2xl font-bold cursor-move transition-all duration-300';
+                    stoneElement.textContent = stone;
+                    stoneElement.dataset.value = stone;
+                    stoneElement.dataset.index = index;
+                    
+                    const randomColor = candyColors[Math.floor(Math.random() * candyColors.length)];
+                    stoneElement.style.backgroundColor = randomColor;
+                    
+                    const size = window.innerWidth < 640 ? 'w-12 h-12' : 'w-16 h-16';
+                    stoneElement.classList.add(size);
+
+                    makeDraggable(stoneElement);
+
+                    gameBoard.appendChild(stoneElement);
+                });
+
+                updateGridLayout();
+                window.addEventListener('resize', updateGridLayout);
+            }
+
+            // 更新网格布局
+            function updateGridLayout() {
+                const width = window.innerWidth;
+                let columns = 4;
+
+                if (width < 640) {
+                    columns = 2;
+                } else if (width < 768) {
+                    columns = 3;
+                }
+
+                gameBoard.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            }
+
+            // 检查是否完成游戏
+            function checkWin() {
+                const isWin = stones.every((stone, index) => stone === targetOrder[index]);
+                if (isWin) {
+                    gameBoard.querySelectorAll('.stone-3d').forEach(stone => {
+                        stone.classList.add('animate-bounce');
+                    });
+                    
+                    setTimeout(() => {
+                        createCelebration();
+                        
+                        setTimeout(() => {
+                            alert('太棒了！你完成了挑战！');
+                            initGame();
+                        }, 1000);
+                    }, 500);
+                }
+            }
+            
+            // 创建庆祝效果
+            function createCelebration() {
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'absolute text-2xl';
+                        confetti.style.left = `${Math.random() * 100}vw`;
+                        confetti.style.top = '-30px';
+                        confetti.style.color = candyColors[Math.floor(Math.random() * candyColors.length)];
+                        confetti.innerHTML = Math.random() > 0.5 ? '<i class="fas fa-star"></i>' : '<i class="fas fa-heart"></i>';
+                        confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                        
+                        document.body.appendChild(confetti);
+                        
+                        setTimeout(() => {
+                            confetti.remove();
+                        }, 5000);
+                    }, i * 100);
+                }
+                
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    @keyframes fall {
+                        to {
+                            transform: translateY(100vh) rotate(360deg);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // 播放音效
+            function playSound(type) {
+                const sounds = {
+                    pop: 'https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3',
+                    win: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'
+                };
+                
+                if (sounds[type]) {
+                    const audio = new Audio(sounds[type]);
+                    audio.volume = 0.3;
+                    audio.play();
+                }
+            }
+
+            // 新增形状按钮
+            addShapeBtn.addEventListener('click', () => {
+                const shapeType = shapeSelector.value;
+                const shape = createShape(shapeType, currentSize);
+                shapeHistory.push(shape);
+                playSound('pop');
+            });
+
+            // 随机生成按钮
+            randomShapesBtn.addEventListener('click', () => {
+                const shapeTypes = ['square', 'circle', 'triangle', 'star'];
+                const shapes = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const randomShapeType = shapeTypes[Math.floor(Math.random() * shapeTypes.length)];
+                    const randomSize = Math.floor(Math.random() * 76) + 24;
+                    const shape = createShape(randomShapeType, randomSize);
+                    shapes.push(shape);
+                }
+
+                shapeHistory = [...shapeHistory, ...shapes];
+                playSound('pop');
+            });
+
+            // 撤销按钮
+            undoBtn.addEventListener('click', () => {
+                if (shapeHistory.length > 0) {
+                    const lastShape = shapeHistory.pop();
+                    lastShape.classList.add('opacity-0', 'scale-50');
+                    playSound('pop');
+
+                    setTimeout(() => {
+                        if (lastShape.parentNode) {
+                            lastShape.parentNode.removeChild(lastShape);
+                        }
+                    }, 500);
+                } else {
+                    alert('没有可撤销的操作');
+                }
+            });
+
+            // 创建形状
+            function createShape(type, size) {
+                const shape = document.createElement('div');
+                const maxX = window.innerWidth - size;
+                const maxY = window.innerHeight - size;
+                const x = Math.floor(Math.random() * maxX);
+                const y = Math.floor(Math.random() * maxY);
+                const randomColor = candyColors[Math.floor(Math.random() * candyColors.length)];
+
+                shape.className = 'absolute shape-transition shadow-lg cursor-move pointer-events-auto';
+                shape.style.left = `${x}px`;
+                shape.style.top = `${y}px`;
+                shape.style.color = randomColor;
+                shape.style.setProperty('--size', `${size}px`);
+
+                switch (type) {
+                    case 'square':
+                        shape.classList.add('rounded-lg', 'stone-3d');
+                        shape.style.width = `${size}px`;
+                        shape.style.height = `${size}px`;
+                        shape.style.backgroundColor = randomColor;
+
+                        shape.addEventListener('click', function (e) {
+                            if (e.detail === 2) {
+                                if (this.classList.contains('rounded-lg')) {
+                                    this.classList.remove('rounded-lg');
+                                    this.classList.add('rounded-full');
+                                } else {
+                                    this.classList.remove('rounded-full');
+                                    this.classList.add('rounded-lg');
+                                }
+                            }
+                        });
+                        break;
+
+                    case 'circle':
+                        shape.classList.add('rounded-full', 'stone-3d');
+                        shape.style.width = `${size}px`;
+                        shape.style.height = `${size}px`;
+                        shape.style.backgroundColor = randomColor;
+
+                        shape.addEventListener('click', function (e) {
+                            if (e.detail === 2) {
+                                const currentSize = parseInt(this.style.width);
+                                const newSize = currentSize === size ? size * 1.5 : size;
+                                this.style.width = `${newSize}px`;
+                                this.style.height = `${newSize}px`;
+                                this.style.setProperty('--size', `${newSize}px`);
+                            }
+                        });
+                        break;
+
+                    case 'triangle':
+                        shape.classList.add('triangle');
+                        shape.style.borderBottomColor = randomColor;
+
+                        shape.addEventListener('click', function (e) {
+                            if (e.detail === 2) {
+                                const currentRotation = this.style.transform || 'rotate(0deg)';
+                                const currentDegrees = parseInt(currentRotation.match(/\d+/)[0]);
+                                const newDegrees = (currentDegrees + 180) % 360;
+                                this.style.transform = `rotate(${newDegrees}deg)`;
+                            }
+                        });
+                        break;
+
+                    case 'star':
+                        shape.classList.add('star');
+                        shape.style.borderBottomColor = randomColor;
+                        shape.style.transform = 'rotate(35deg)';
+
+                        shape.addEventListener('click', function (e) {
+                            if (e.detail === 2) {
+                                const newColor = candyColors[Math.floor(Math.random() * candyColors.length)];
+                                this.style.borderBottomColor = newColor;
+                                this.querySelectorAll('*').forEach(child => {
+                                    child.style.borderBottomColor = newColor;
+                                });
+                            }
+                        });
+
+                        const starBefore = document.createElement('div');
+                        starBefore.style.borderBottomColor = randomColor;
+                        shape.appendChild(starBefore);
+
+                        const starAfter = document.createElement('div');
+                        starAfter.style.borderBottomColor = randomColor;
+                        shape.appendChild(starAfter);
+                        break;
+                }
+
+                makeDraggable(shape);
+                shapeContainer.appendChild(shape);
+
+                shape.classList.add('opacity-0', 'scale-50');
+                setTimeout(() => {
+                    shape.classList.add('transition-all', 'duration-500');
+                    shape.classList.remove('opacity-0', 'scale-50');
+                }, 10);
+
+                return shape;
+            }
+
+            // 拖拽功能
+            function makeDraggable(element) {
+                element.addEventListener('mousedown', startDrag);
+                element.addEventListener('touchstart', startDrag, { passive: false });
+                
+                element.addEventListener('mouseenter', () => {
+                    if (!element.classList.contains('dragging')) {
+                        element.style.transform = 'translateY(-5px) scale(1.05)';
+                        element.style.boxShadow = '0 6px 12px rgba(0,0,0,0.2)';
+                    }
+                });
+                
+                element.addEventListener('mouseleave', () => {
+                    if (!element.classList.contains('dragging')) {
+                        element.style.transform = '';
+                        element.style.boxShadow = '';
+                    }
+                });
+            }
+
+            function startDrag(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                currentDraggingElement = e.target.closest('.stone-3d, .triangle, .star, [class*="rounded"]');
+                if (!currentDraggingElement) return;
+                
+                const rect = currentDraggingElement.getBoundingClientRect();
+                if (e.type === 'mousedown') {
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                } else if (e.touches) {
+                    offsetX = e.touches[0].clientX - rect.left;
+                    offsetY = e.touches[0].clientY - rect.top;
+                }
+
+                currentDraggingElement.classList.add('dragging');
+                currentDraggingElement.style.transition = 'none';
+                currentDraggingElement.style.zIndex = '1000';
+                currentDraggingElement.style.filter = 'drop-shadow(0 0 8px rgba(0,0,0,0.3))';
+
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('mouseup', stopDrag);
+                document.addEventListener('touchend', stopDrag);
+            }
+
+            function drag(e) {
+                if (!currentDraggingElement) return;
+                e.preventDefault();
+                
+                let clientX, clientY;
+                if (e.type === 'mousemove') {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                } else if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                }
+
+                let newX = clientX - offsetX;
+                let newY = clientY - offsetY;
+
+                const rect = currentDraggingElement.getBoundingClientRect();
+                const elementWidth = rect.width;
+                const elementHeight = rect.height;
+
+                newX = Math.max(0, Math.min(window.innerWidth - elementWidth, newX));
+                newY = Math.max(0, Math.min(window.innerHeight - elementHeight, newY));
+
+                currentDraggingElement.style.left = `${newX}px`;
+                currentDraggingElement.style.top = `${newY}px`;
+                
+                if (currentDraggingElement.classList.contains('stone-3d')) {
+                    checkStonePositions();
+                }
+            }
+
+            function stopDrag() {
+                if (currentDraggingElement) {
+                    currentDraggingElement.classList.remove('dragging');
+                    currentDraggingElement.style.transition = 'all 0.3s ease';
+                    currentDraggingElement.style.zIndex = '';
+                    currentDraggingElement.style.filter = '';
+                    currentDraggingElement.style.transform = 'translateY(0) scale(1)';
+                    
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('touchmove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                    document.removeEventListener('touchend', stopDrag);
+
+                    currentDraggingElement = null;
+                }
+            }
+            
+            function checkStonePositions() {
+                // 游戏逻辑检查
+            }
+
+            // 音乐播放器功能
+            const musicPlayer = document.getElementById('music-player');
+            const audio = new Audio('audio/baishitou.mp3');
+            let isPlaying = false;
+            
+            audio.loop = true;
+            
+            musicPlayer.addEventListener('click', function() {
+                if (isPlaying) {
+                    audio.pause();
+                    this.classList.remove('playing');
+                    this.innerHTML = '<i class="fas fa-music"></i>';
+                    this.title = "播放背景音乐";
+                } else {
+                    audio.play()
+                        .then(() => {
+                            this.classList.add('playing');
+                            this.innerHTML = '<i class="fas fa-pause"></i>';
+                            this.title = "暂停背景音乐";
+                            isPlaying = true;
+                        })
+                        .catch(error => {
+                            console.error('播放失败:', error);
+                            alert('背景音乐播放失败，请检查控制台获取详细信息');
+                        });
+                }
+                isPlaying = !isPlaying;
+            });
+            
+            let volume = 0.5;
+            audio.volume = volume;
+            
+            musicPlayer.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                if (e.deltaY < 0) {
+                    volume = Math.min(1, volume + 0.1);
+                } else {
+                    volume = Math.max(0, volume - 0.1);
+                }
+                audio.volume = volume;
+                
+                const tooltip = document.createElement('div');
+                tooltip.className = 'absolute bottom-full mb-2 bg-black text-white text-xs py-1 px-2 rounded whitespace-nowrap';
+                tooltip.textContent = `音量: ${Math.round(volume * 100)}%`;
+                this.appendChild(tooltip);
+                
+                setTimeout(() => {
+                    tooltip.remove();
+                }, 1000);
+            });
+            
+            audio.addEventListener('canplaythrough', () => {
+                console.log('背景音乐已加载完成，可以播放');
+            });
+            
+            audio.addEventListener('error', (e) => {
+                console.error('音频加载错误:', e);
+                musicPlayer.style.display = 'none';
+            });
+
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+
+</html>

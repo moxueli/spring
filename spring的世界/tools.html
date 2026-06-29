@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具作品 - Spring的小世界</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFD700',
+                        secondary: '#8B4513',
+                        accent: '#87CEEB',
+                        neutral: '#FFF8DC',
+                        dark: '#191970',
+                    },
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            .animate-shimmer {
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                background-size: 200% 100%;
+                animation: shimmer 2s infinite;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+            .parallax {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .container-centered {
+                max-width: 1200px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .glow {
+                filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
+            }
+            .pulse {
+                animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            .rotate-slow {
+                animation: rotate 20s linear infinite;
+            }
+            .bounce {
+                animation: bounce 1s infinite;
+            }
+            .bounce-once {
+                animation: bounce 1s 1;
+            }
+            .bounce-hover {
+                transition: transform 0.2s;
+            }
+            .bounce-hover:hover {
+                animation: bounce 0.5s 1;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #FFD700, #D2691E, #FFD700);
+            background-size: 400% 400%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            animation: gradient 5s ease infinite;
+        }
+
+        .logo-container:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .tool-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        .tool-card:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tool-card::before {
+            content: none;
+        }
+
+        .tool-card:hover::before {
+            opacity: 0;
+        }
+
+        .tool-info {
+            position: relative;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            z-index: 2;
+        }
+
+        .tool-card:hover .tool-info {
+            bottom: 0;
+        }
+
+        .tool-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            margin: 4px;
+            border-radius: 20px;
+            font-size: 12px;
+            background-color: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+        }
+
+        .feature-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            overflow: hidden;
+        }
+
+        .progress-value {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #FFD700, #D2691E);
+            transition: width 1s ease-in-out;
+        }
+
+        .tool-slider {
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .tool-slide {
+            scroll-snap-align: start;
+        }
+
+        .active {
+            color: #8B4513;
+            font-weight: bold;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body class="font-serif text-dark bg-neutral overflow-x-hidden">
+    <!-- 粒子背景 -->
+    <div id="particles-js" class="fixed inset-0 z-0"></div>
+    
+    <div class="container-centered relative z-10 min-h-screen flex flex-col">
+        <!-- 顶部导航栏 -->
+        <header class="sticky top-0 z-50 transition-all duration-300" id="navbar">
+            <div class="glass-effect border-b border-white/20 py-4 px-6 md:px-12 flex items-center justify-between rounded-b-xl">
+                <div class="flex items-center">
+                    <!-- 网站Logo - 带弹跳动态效果 -->
+                    <div class="logo-container mr-3">
+                        <a href="index.html">
+                            <img 
+                                src="images/logo.png" 
+                                alt="网站Logo" 
+                                class="w-12 h-12 rounded-lg shadow-lg bounce-hover hover:scale-110 transition-transform duration-300 hover:glow"
+                                id="logo"
+                            >
+                        </a>
+                    </div>
+                    <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-script font-bold text-gradient bg-gradient-to-r from-secondary to-primary">
+                        Spring的小世界
+                    </h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-secondary transition-colors duration-300 font-medium">首页</a>
+                    <a href="sheji.html" class="text-dark hover:text-secondary transition-colors duration-300 font-medium active">作品</a>
+                    <!-- 修改 href 属性为 contact.html -->
+                    <a href="contact.html" class="text-dark hover:text-secondary transition-colors duration-300 font-medium">联系我们</a>
+                </nav>
+                <button class="md:hidden text-dark text-2xl">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 工具作品页面头部 - 已增大尺寸 -->
+        <section class="design-banner relative my-6 rounded-2xl shadow-xl overflow-hidden h-[40vh] md:h-[50vh]">
+            <img src="images/gongju.jpg" alt="工具作品页面横幅" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+            <div class="absolute bottom-20 left-0 right-0 px-6 md:px-12">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-script font-bold text-white text-shadow mb-4">工具作品</h2>
+                    <p class="text-white/90 text-lg md:text-xl max-w-2xl">探索精心开发的实用工具，每一款都致力于解决特定问题，提升效率</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工具作品列表 -->
+        <section class="design-detail-content bg-neutral rounded-2xl shadow-lg p-6 md:p-12">
+            <div class="text-center mb-12">
+                <h3 class="text-[clamp(1.5rem,3vw,2.5rem)] font-script font-bold text-secondary mb-4">精选工具</h3>
+                <div class="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full"></div>
+            </div>
+
+            <!-- 工具作品筛选 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button class="filter-btn active" data-category="all">
+                    <i class="fa fa-th-large mr-2"></i>全部
+                </button>
+                <button class="filter-btn" data-category="image">
+                    <i class="fa fa-image mr-2"></i>图像处理
+                </button>
+                <button class="filter-btn" data-category="utility">
+                    <i class="fa fa-wrench mr-2"></i>实用工具
+                </button>
+                <button class="filter-btn" data-category="timer">
+                    <i class="fa fa-clock-o mr-2"></i>计时工具
+                </button>
+            </div>
+
+            <!-- 工具作品网格布局 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 图片缩放工具 -->
+                <div class="tool-card group card-shadow" data-category="image">
+                    <a href="tools/tupiansuofang.html" class="block h-full">
+                        <div class="overflow-hidden">
+                            <img src="images/suofang.jpg" alt="图片缩放工具" class="w-full h-64 object-cover">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <h4 class="text-xl font-bold text-secondary">图片缩放工具</h4>
+                                <span class="text-xs font-medium bg-primary/20 text-secondary px-3 py-1 rounded-full">热门</span>
+                            </div>
+                            <div class="flex flex-wrap mb-4">
+
+                                <span class="tool-tag">图像处理</span>
+                                <span class="tool-tag">网页工具</span>
+                            </div>
+                            <p class="text-dark/70 text-sm mb-4 text-balance">轻松调整图片尺寸，保持完美比例，支持批量处理和多种输出格式，让图片优化变得简单高效。</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <div class="text-primary">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-half-o"></i>
+                                    </div>
+                                    <span class="ml-2 text-sm text-dark/60">4.5</span>
+                                </div>
+                                <span class="text-secondary hover:text-primary transition-colors flex items-center">
+                                    立即使用 <i class="fa fa-arrow-right ml-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 手机补光灯 -->
+                <div class="tool-card group card-shadow" data-category="utility">
+                    <a href="tools/buguangdeng.html" class="block h-full">
+                        <div class="overflow-hidden">
+                            <img src="images/buguangdeng.jpg" alt="手机补光灯" class="w-full h-64 object-cover">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <h4 class="text-xl font-bold text-secondary">手机补光灯</h4>
+                                <span class="text-xs font-medium bg-accent/20 text-dark px-3 py-1 rounded-full">新上线</span>
+                            </div>
+                            <div class="flex flex-wrap mb-4">
+                                <span class="tool-tag">实用工具</span>
+                                <span class="tool-tag">移动应用</span>
+                            </div>
+                            <p class="text-dark/70 text-sm mb-4 text-balance">专业的手机补光工具，提供多种亮度调节和色温选择，适用于视频通话、直播、拍照等场景。</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <div class="text-primary">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </div>
+                                    <span class="ml-2 text-sm text-dark/60">4.0</span>
+                                </div>
+                                <span class="text-secondary hover:text-primary transition-colors flex items-center">
+                                    立即使用 <i class="fa fa-download ml-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- 秒表计时 -->
+                <div class="tool-card group card-shadow" data-category="timer">
+                    <a href="tools/miaobiao.html" class="block h-full">
+                        <div class="overflow-hidden">
+                            <img src="images/miaobiao.jpg" alt="秒表计时" class="w-full h-64 object-cover">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <h4 class="text-xl font-bold text-secondary">秒表计时</h4>
+                                <span class="text-xs font-medium bg-secondary/20 text-secondary px-3 py-1 rounded-full">推荐</span>
+                            </div>
+                            <div class="flex flex-wrap mb-4">
+                                <span class="tool-tag">计时工具</span>
+                                <span class="tool-tag">网页工具</span>
+                            </div>
+                            <p class="text-dark/70 text-sm mb-4 text-balance">高精度秒表工具，支持分段计时、倒计时等功能，界面简洁直观，是运动、学习和工作的好帮手。</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center">
+                                    <div class="text-primary">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </div>
+                                    <span class="ml-2 text-sm text-dark/60">5.0</span>
+                                </div>
+                                <span class="text-secondary hover:text-primary transition-colors flex items-center">
+                                    立即使用 <i class="fa fa-arrow-right ml-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="py-10 bg-dark text-white rounded-t-2xl shadow-lg">
+            <div class="container mx-auto px-6 md:px-12">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-8 md:mb-0">
+                        <h3 class="font-script text-2xl mb-4">Spring的小世界</h3>
+                        <p class="text-white/60">Spring的小世界，尽情来探索吧</p>
+                    </div>
+                    
+                    <div class="flex space-x-6 mb-8 md:mb-0">
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white/60 hover:text-primary transition-colors duration-300">
+                            <i class="fa fa-pinterest"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="text-center md:text-right">
+                        <p class="text-white/60 mb-2">友情链接：</p>
+                        <div class="flex flex-wrap justify-center md:justify-end gap-2">
+                            <a href="https://gldx.cn" target="_blank" class="text-primary hover:text-white transition-colors duration-300">给力大象</a>
+                            <span class="text-white/30">|</span>
+                            <a href="https://www.doubao.com/chat/" target="_blank" class="text-primary hover:text-white transition-colors duration-300">豆包</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-white/10 mt-10 pt-8 text-center text-white/40 text-sm">
+                    <p>&copy; 2023 Spring的小世界. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 粒子背景初始化
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#FFD700" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#FFD700",
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "grab" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-primary/90');
+                navbar.classList.remove('py-4');
+                navbar.classList.add('py-2');
+            } else {
+                navbar.classList.remove('bg-primary/90');
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Logo动态效果
+        const logo = document.getElementById('logo');
+        
+        // 页面加载时的弹跳效果
+        window.addEventListener('load', function() {
+            // 页面加载时的弹跳效果
+            setTimeout(() => {
+                logo.classList.add('bounce-once');
+            }, 500);
+            
+            // 随机时间的弹跳效果
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    logo.classList.add('bounce-once');
+                }
+            }, 5000);
+        });
+
+        // 工具筛选功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const toolItems = document.querySelectorAll('.tool-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有按钮的活动状态
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // 添加当前按钮的活动状态
+                    this.classList.add('active');
+                    
+                    const category = this.getAttribute('data-category');
+                    
+                    // 筛选工具
+                    toolItems.forEach(item => {
+                        if (category === 'all' || item.getAttribute('data-category') === category) {
+                            item.style.display = 'block';
+                            setTimeout(() => {
+                                item.style.opacity = '1';
+                                item.style.transform = 'translateY(0)';
+                            }, 50);
+                        } else {
+                            item.style.opacity = '0';
+                            item.style.transform = 'translateY(20px)';
+                            setTimeout(() => {
+                                item.style.display = 'none';
+                            }, 300);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

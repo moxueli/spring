@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+        <html lang="zh-CN">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>苹果采集游戏</title>
+            <script src="https://cdn.tailwindcss.com"></script>
+            <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+            <script>
+                tailwind.config = {
+                    theme: {
+                        extend: {
+                            colors: {
+                                primary: '#FF6B6B',
+                                secondary: '#4ECDC4',
+                                accent: '#FFD166',
+                                dark: '#2A2D34',
+                                light: '#F7FFF7',
+                            },
+                            fontFamily: {
+                                game: ['"Comic Sans MS"', '"Marker Felt"', 'Arial', 'sans-serif'],
+                            },
+                        }
+                    }
+                }
+            </script>
+            <style type="text/tailwindcss">
+                @layer utilities {
+                    .content-auto {
+                        content-visibility: auto;
+                    }
+                    .apple-shadow {
+                        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
+                    }
+                    .tree-shadow {
+                        filter: drop-shadow(5px 8px 10px rgba(0,0,0,0.3));
+                    }
+                    .basket-shadow {
+                        filter: drop-shadow(3px 5px 7px rgba(0,0,0,0.3));
+                    }
+                    .text-shadow {
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+                    }
+                }
+            </style>
+        </head>
+        <body class="bg-gradient-to-b from-blue-300 to-green-200 min-h-screen flex flex-col items-center justify-start p-4 md:p-8 font-game">
+            <!-- 游戏标题 -->
+            <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-dark text-shadow mb-4 md:mb-6">苹果采集游戏</h1>
+            
+            <!-- 得分显示 -->
+            <div class="bg-light/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-lg mb-6 md:mb-8 flex items-center">
+                <i class="fa fa-apple text-primary text-2xl mr-3"></i>
+                <span class="text-[clamp(1.2rem,3vw,1.8rem)] font-bold text-dark">已采集苹果数量为：<span id="score" class="text-primary">0</span></span>
+            </div>
+            
+            <!-- 游戏区域 -->
+            <div class="relative w-full max-w-4xl mx-auto flex justify-center items-center">
+                <!-- 苹果树 - 设置固定宽高比以适应750x1000的图片 -->
+                <div id="tree-container" class="relative w-full max-w-2xl aspect-[3/4] mx-auto">
+                    <!-- 苹果树作为背景 -->
+                    <div class="absolute inset-0 bg-cover bg-center tree-shadow" style="background-image: url('appletree.png');"></div>
+                    
+                    <!-- 苹果会通过JS动态添加到这里 -->
+                    <div id="apples-container" class="absolute inset-0"></div>
+                </div>
+                
+                <!-- 篮子 - 扩大到100x100 -->
+                <div id="basket" class="absolute bottom-0 left-0 md:left-1/4 transform -translate-y-10 md:-translate-y-20 w-24 h-24 cursor-pointer basket-shadow">
+                    <img src="basket.png" alt="篮子" class="w-full h-auto">
+                </div>
+            </div>
+            
+            <!-- 音效元素 -->
+            <audio id="collect-sound" preload="auto">
+                <source src="dingdong.mp3" type="audio/mpeg">
+            </audio>
+            
+            <!-- 胜利弹窗 (默认隐藏) -->
+            <div id="success-modal" class="fixed inset-0 bg-dark/70 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+                <div class="bg-light rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all scale-100">
+                    <div class="text-center">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-200 mb-4">
+                            <i class="fa fa-trophy text-yellow-500 text-3xl"></i>
+                        </div>
+                        <h2 class="text-[clamp(1.5rem,4vw,2rem)] font-bold text-dark mb-3">恭喜您！</h2>
+                        <p class="text-[clamp(1rem,3vw,1.2rem)] text-gray-700 mb-6">您已收集了足够的苹果，成功过关！</p>
+                        <button id="play-again" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                            再玩一次
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    // 游戏变量
+                    const scoreDisplay = document.getElementById('score');
+                    const applesContainer = document.getElementById('apples-container');
+                    const basket = document.getElementById('basket');
+                    const collectSound = document.getElementById('collect-sound');
+                    const successModal = document.getElementById('success-modal');
+                    const playAgainButton = document.getElementById('play-again');
+                    
+                    let score = 0;
+                    const totalApples = 12;
+                    let apples = [];
+                    
+                    // 初始化游戏
+                    function initGame() {
+                        // 重置分数
+                        score = 0;
+                        scoreDisplay.textContent = score;
+                        
+                        // 清空苹果容器
+                        applesContainer.innerHTML = '';
+                        apples = [];
+                        
+                        // 隐藏成功弹窗
+                        successModal.classList.add('hidden');
+                        
+                        // 创建苹果
+                        createApples();
+                    }
+                    
+                    // 创建苹果 - 调整位置，使其向上方四周分散
+                    function createApples() {
+                        const treeContainer = document.getElementById('tree-container');
+                        const treeRect = treeContainer.getBoundingClientRect();
+                        
+                        // 调整苹果放置区域，集中在树的上半部分并向四周分散
+                        const paddingX = treeRect.width * 0.2; // 减少左右边距，让苹果可以更靠近边缘
+                        const paddingY = treeRect.height * 0.05; // 大幅减少上边距，让苹果集中在顶部
+                        const verticalOffset = treeRect.height * 0.05; // 整体向上偏移
+                        
+                        // 等待苹果树背景加载完成
+                        const bgImage = new Image();
+                        bgImage.src = 'appletree.png';
+                        
+                        if (bgImage.complete) {
+                            placeApples();
+                        } else {
+                            bgImage.onload = placeApples;
+                        }
+                        
+                        function placeApples() {
+                            for (let i = 0; i < totalApples; i++) {
+                                // 随机位置，但更集中在顶部并向四周分散
+                                const x = paddingX + Math.random() * (treeRect.width - 2 * paddingX);
+                                // 主要分布在树的上半部分
+                                const y = paddingY + verticalOffset + Math.random() * (treeRect.height * 0.4 - 2 * paddingY);
+                                
+                                // 创建苹果元素
+                                const apple = document.createElement('div');
+                                apple.className = 'absolute w-10 h-10 md:w-12 md:h-12 cursor-move apple-shadow transition-all duration-300';
+                                apple.style.left = `${x}px`;
+                                apple.style.top = `${y}px`;
+                                apple.style.transform = 'scale(1)';
+                                apple.style.zIndex = '10';
+                                
+                                // 添加苹果图片
+                                const appleImg = document.createElement('img');
+                                appleImg.src = 'apple.png';
+                                appleImg.alt = '苹果';
+                                appleImg.className = 'w-full h-auto';
+                                apple.appendChild(appleImg);
+                                
+                                // 添加拖拽属性
+                                apple.draggable = true;
+                                apple.dataset.appleId = i;
+                                
+                                // 添加到容器
+                                applesContainer.appendChild(apple);
+                                apples.push(apple);
+                                
+                                // 拖拽事件监听
+                                setupDragEvents(apple);
+                            }
+                        }
+                    }
+                    
+                    // 设置拖拽事件 - 使用拖放API改进
+                    function setupDragEvents(apple) {
+                        let initialX, initialY;
+                        let currentX = 0, currentY = 0;
+                        let isDragging = false;
+                        
+                        // 鼠标按下
+                        apple.addEventListener('mousedown', (e) => {
+                            e.preventDefault();
+                            
+                            // 获取初始位置
+                            initialX = e.clientX - apple.getBoundingClientRect().left;
+                            initialY = e.clientY - apple.getBoundingClientRect().top;
+                            
+                            // 添加拖拽样式
+                            apple.classList.add('opacity-70', 'scale-110');
+                            apple.style.zIndex = '20';
+                            
+                            isDragging = true;
+                        });
+                        
+                        // 鼠标移动
+                        document.addEventListener('mousemove', (e) => {
+                            if (!isDragging) return;
+                            
+                            e.preventDefault();
+                            
+                            // 计算新位置
+                            currentX = e.clientX - applesContainer.getBoundingClientRect().left - initialX;
+                            currentY = e.clientY - applesContainer.getBoundingClientRect().top - initialY;
+                            
+                            // 设置苹果位置跟随鼠标
+                            apple.style.left = `${currentX}px`;
+                            apple.style.top = `${currentY}px`;
+                        });
+                        
+                        // 鼠标释放
+                        document.addEventListener('mouseup', (e) => {
+                            if (!isDragging) return;
+                            
+                            isDragging = false;
+                            
+                            // 移除拖拽样式
+                            apple.classList.remove('opacity-70', 'scale-110');
+                            apple.style.zIndex = '10';
+                            
+                            // 检查是否放入篮子
+                            const basketRect = basket.getBoundingClientRect();
+                            const appleRect = apple.getBoundingClientRect();
+                            
+                            if (
+                                appleRect.left < basketRect.right &&
+                                appleRect.right > basketRect.left &&
+                                appleRect.top < basketRect.bottom &&
+                                appleRect.bottom > basketRect.top
+                            ) {
+                                // 播放收集音效
+                                collectSound.currentTime = 0;
+                                collectSound.play().catch(err => console.log('无法播放音效:', err));
+                                
+                                // 增加分数
+                                score++;
+                                scoreDisplay.textContent = score;
+                                
+                                // 隐藏苹果
+                                apple.style.opacity = '0';
+                                
+                                // 检查是否获胜
+                                if (score >= 10) {
+                                    setTimeout(() => {
+                                        successModal.classList.remove('hidden');
+                                    }, 500);
+                                }
+                            } else {
+                                // 如果没有放入篮子，苹果回到原来位置
+                                // 这部分可以根据需要调整，现在保留在拖拽结束的位置
+                            }
+                        });
+                    }
+                    
+                    // 再玩一次按钮
+                    playAgainButton.addEventListener('click', initGame);
+                    
+                    // 初始化游戏
+                    initGame();
+                });
+            </script>
+        </body>
+        </html>
+    

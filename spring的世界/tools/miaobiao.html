@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精密3D计时工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#FF7D00',
+                        accent: '#FF3D68',
+                        dark: '#1E293B',
+                        light: '#F8FAFC',
+                        neutral: '#64748B',
+                        'dark-glass': 'rgba(30, 41, 59, 0.7)',
+                        'light-glass': 'rgba(248, 250, 252, 0.7)',
+                    },
+                    fontFamily: {
+                        digital: ['"DS-Digital"', 'monospace'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(22, 93, 255, 0.5)',
+                        'inner-glow': 'inset 0 0 10px rgba(22, 93, 255, 0.3)',
+                        'metal': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), inset 0 2px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.1)',
+                        'metal-deep': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), inset 0 2px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.1), inset 0 0 15px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            
+            .gradient-mask-b {
+                mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+            }
+            
+            .pulse-glow {
+                animation: pulseGlow 2s infinite;
+            }
+            
+            @keyframes pulseGlow {
+                0%, 100% {
+                    box-shadow: 0 0 15px rgba(22, 93, 255, 0.3);
+                }
+                50% {
+                    box-shadow: 0 0 25px rgba(22, 93, 255, 0.6);
+                }
+            }
+            
+            .float {
+                animation: float 6s ease-in-out infinite;
+            }
+            
+            @keyframes float {
+                0% {
+                    transform: translateY(0px);
+                }
+                50% {
+                    transform: translateY(-10px);
+                }
+                100% {
+                    transform: translateY(0px);
+                }
+            }
+            
+            .scale-in {
+                animation: scaleIn 0.3s ease-out forwards;
+            }
+            
+            @keyframes scaleIn {
+                0% {
+                    transform: scale(0.95);
+                    opacity: 0;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 1;
+                }
+            }
+            
+            .rotate-slow {
+                animation: rotateSlow 30s linear infinite;
+            }
+            
+            @keyframes rotateSlow {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+            
+            .digital-clock {
+                text-shadow: 0 0 10px rgba(22, 93, 255, 0.7), 0 0 20px rgba(22, 93, 255, 0.5);
+            }
+            
+            .metal-effect {
+                background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 50%, #d0d0d0 100%);
+                background-size: 200% 200%;
+                animation: metalShimmer 3s ease infinite;
+            }
+            
+            @keyframes metalShimmer {
+                0% {
+                    background-position: 0% 0%;
+                }
+                50% {
+                    background-position: 100% 100%;
+                }
+                100% {
+                    background-position: 0% 0%;
+                }
+            }
+            
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            
+            .glass-effect-dark {
+                background: rgba(30, 41, 59, 0.25);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .button-press {
+                transform: translateY(2px);
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            }
+            
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            
+            .hover-lift:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+    </style>
+    
+    <style>
+        @font-face {
+            font-family: 'DS-Digital';
+            src: url('https://fonts.cdnfonts.com/css/ds-digital');
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            background: radial-gradient(circle at 50% 50%, #2D3748 0%, #1A202C 100%);
+            overflow-x: hidden;
+        }
+        
+        /* 背景装饰元素 */
+        .bg-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+        
+        .bg-circle-1 {
+            top: -100px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: rgba(22, 93, 255, 0.2);
+        }
+        
+        .bg-circle-2 {
+            bottom: -100px;
+            right: -100px;
+            width: 500px;
+            height: 500px;
+            background: rgba(255, 61, 104, 0.15);
+        }
+        
+        .bg-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        
+        /* 3D秒表主体 */
+        .stopwatch-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        /* 秒表外框 */
+        .stopwatch-frame {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #334155 0%, #1E293B 100%);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 
+                        inset 0 0 20px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        
+        /* 装饰性外圈 */
+        .decorative-ring {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 2px solid rgba(22, 93, 255, 0.2);
+            z-index: 0;
+            animation: rotateSlow 60s linear infinite;
+        }
+        
+        .decorative-ring-inner {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            z-index: 2;
+            animation: rotateSlow 30s linear infinite reverse;
+        }
+        
+        /* 秒表表盘 */
+        .stopwatch-face {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, #1E293B 0%, #0F172A 100%);
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.3), 
+                        inset 0 0 30px rgba(0, 0, 0, 0.5);
+            z-index: 3;
+        }
+        
+        /* 秒表刻度 */
+        .scale {
+            position: absolute;
+            width: 2px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            transform-origin: 1px 150px;
+            top: 0;
+            left: 150px;
+            z-index: 4;
+        }
+        
+        .scale:nth-child(5n) {
+            height: 18px;
+            background: rgba(22, 93, 255, 0.5);
+        }
+        
+        /* 计时器显示 */
+        .timer-display {
+            position: absolute;
+            width: 220px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #165DFF;
+            font-family: 'DS-Digital', monospace;
+            font-size: 2.8rem;
+            letter-spacing: 3px;
+            box-shadow: 0 0 15px rgba(22, 93, 255, 0.3), 
+                        inset 0 0 10px rgba(22, 93, 255, 0.1);
+            z-index: 5;
+        }
+        
+        /* 控制按钮 */
+        .buttons-container {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 5;
+        }
+        
+        .control-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #165DFF 0%, #0A389E 100%);
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(135deg, #0A389E 0%, #165DFF 100%);
+            box-shadow: 0 0 15px rgba(22, 93, 255, 0.5), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        
+        .pause-btn {
+            background: linear-gradient(135deg, #FF7D00 0%, #C45D00 100%);
+            color: white;
+        }
+        
+        .pause-btn:hover {
+            background: linear-gradient(135deg, #C45D00 0%, #FF7D00 100%);
+            box-shadow: 0 0 15px rgba(255, 125, 0, 0.5), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #FF3D68 0%, #C41C43 100%);
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: linear-gradient(135deg, #C41C43 0%, #FF3D68 100%);
+            box-shadow: 0 0 15px rgba(255, 61, 104, 0.5), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        
+        /* 表冠 */
+        .crown {
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(135deg, #334155 0%, #1E293B 100%);
+            border-radius: 0 8px 8px 0;
+            position: absolute;
+            top: 50%;
+            right: -30px;
+            transform: translateY(-50%);
+            box-shadow: 5px 0 10px rgba(0, 0, 0, 0.2), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.1);
+            z-index: 1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .crown:hover {
+            background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        }
+        
+        .crown-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #165DFF;
+            position: absolute;
+            top: 50%;
+            right: 5px;
+            transform: translateY(-50%);
+            box-shadow: 0 0 5px rgba(22, 93, 255, 0.7);
+        }
+        
+        /* 声音控制图标 */
+        .sound-icon {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+            z-index: 6;
+        }
+        
+        .sound-icon:hover {
+            color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.1);
+        }
+        
+        /* 数字跳动动画 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulsing {
+            animation: pulse 0.3s ease;
+        }
+        
+        /* 计时状态指示器 */
+        .status-indicator {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #165DFF;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px rgba(22, 93, 255, 0.7);
+            z-index: 5;
+            animation: pulseGlow 2s infinite;
+        }
+        
+        /* 暂停状态指示器 */
+        .paused .status-indicator {
+            background: #FF7D00;
+            box-shadow: 0 0 8px rgba(255, 125, 0, 0.7);
+            animation: none;
+        }
+        
+        /* 重置状态指示器 */
+        .reset .status-indicator {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+            animation: none;
+        }
+        
+        /* 秒表标题 */
+        .stopwatch-title {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+        
+        /* 秒表底部阴影 */
+        .stopwatch-shadow {
+            position: absolute;
+            width: 300px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: blur(10px);
+            z-index: 0;
+        }
+        
+        /* 装饰性粒子 */
+        .particle {
+            position: absolute;
+            background: rgba(22, 93, 255, 0.2);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 400px) {
+            .stopwatch-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .stopwatch-frame {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .decorative-ring {
+                width: 330px;
+                height: 330px;
+            }
+            
+            .decorative-ring-inner {
+                width: 270px;
+                height: 270px;
+            }
+            
+            .stopwatch-face {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .scale {
+                transform-origin: 1px 125px;
+                top: 0;
+                left: 125px;
+            }
+            
+            .timer-display {
+                width: 180px;
+                height: 70px;
+                font-size: 2.2rem;
+            }
+            
+            .buttons-container {
+                width: 180px;
+            }
+            
+            .control-button {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+            
+            .crown {
+                width: 25px;
+                height: 35px;
+                right: -25px;
+            }
+            
+            .stopwatch-title {
+                font-size: 1.3rem;
+                top: -40px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-hidden">
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-grid"></div>
+    </div>
+    
+    <!-- 装饰性粒子 -->
+    <div class="particle" style="width: 5px; height: 5px; top: 20%; left: 15%; animation: float 8s ease-in-out infinite;"></div>
+    <div class="particle" style="width: 8px; height: 8px; top: 70%; left: 25%; animation: float 10s ease-in-out infinite;"></div>
+    <div class="particle" style="width: 6px; height: 6px; top: 40%; right: 20%; animation: float 7s ease-in-out infinite;"></div>
+    <div class="particle" style="width: 4px; height: 4px; top: 60%; right: 10%; animation: float 9s ease-in-out infinite;"></div>
+    <div class="particle" style="width: 7px; height: 7px; top: 30%; left: 40%; animation: float 11s ease-in-out infinite;"></div>
+    
+    <!-- 3D秒表 -->
+    <div class="stopwatch-container float">
+        <!-- 秒表标题 -->
+        <div class="stopwatch-title">精密计时器</div>
+        
+        <!-- 装饰性外圈 -->
+        <div class="decorative-ring"></div>
+        
+        <!-- 秒表外框 -->
+        <div class="stopwatch-frame"></div>
+        
+        <!-- 秒表刻度 -->
+        <div class="scale" style="transform: rotate(0deg);"></div>
+        <div class="scale" style="transform: rotate(6deg);"></div>
+        <div class="scale" style="transform: rotate(12deg);"></div>
+        <div class="scale" style="transform: rotate(18deg);"></div>
+        <div class="scale" style="transform: rotate(24deg);"></div>
+        <div class="scale" style="transform: rotate(30deg);"></div>
+        <div class="scale" style="transform: rotate(36deg);"></div>
+        <div class="scale" style="transform: rotate(42deg);"></div>
+        <div class="scale" style="transform: rotate(48deg);"></div>
+        <div class="scale" style="transform: rotate(54deg);"></div>
+        <div class="scale" style="transform: rotate(60deg);"></div>
+        <div class="scale" style="transform: rotate(66deg);"></div>
+        <div class="scale" style="transform: rotate(72deg);"></div>
+        <div class="scale" style="transform: rotate(78deg);"></div>
+        <div class="scale" style="transform: rotate(84deg);"></div>
+        <div class="scale" style="transform: rotate(90deg);"></div>
+        <div class="scale" style="transform: rotate(96deg);"></div>
+        <div class="scale" style="transform: rotate(102deg);"></div>
+        <div class="scale" style="transform: rotate(108deg);"></div>
+        <div class="scale" style="transform: rotate(114deg);"></div>
+        <div class="scale" style="transform: rotate(120deg);"></div>
+        <div class="scale" style="transform: rotate(126deg);"></div>
+        <div class="scale" style="transform: rotate(132deg);"></div>
+        <div class="scale" style="transform: rotate(138deg);"></div>
+        <div class="scale" style="transform: rotate(144deg);"></div>
+        <div class="scale" style="transform: rotate(150deg);"></div>
+        <div class="scale" style="transform: rotate(156deg);"></div>
+        <div class="scale" style="transform: rotate(162deg);"></div>
+        <div class="scale" style="transform: rotate(168deg);"></div>
+        <div class="scale" style="transform: rotate(174deg);"></div>
+        <div class="scale" style="transform: rotate(180deg);"></div>
+        <div class="scale" style="transform: rotate(186deg);"></div>
+        <div class="scale" style="transform: rotate(192deg);"></div>
+        <div class="scale" style="transform: rotate(198deg);"></div>
+        <div class="scale" style="transform: rotate(204deg);"></div>
+        <div class="scale" style="transform: rotate(210deg);"></div>
+        <div class="scale" style="transform: rotate(216deg);"></div>
+        <div class="scale" style="transform: rotate(222deg);"></div>
+        <div class="scale" style="transform: rotate(228deg);"></div>
+        <div class="scale" style="transform: rotate(234deg);"></div>
+        <div class="scale" style="transform: rotate(240deg);"></div>
+        <div class="scale" style="transform: rotate(246deg);"></div>
+        <div class="scale" style="transform: rotate(252deg);"></div>
+        <div class="scale" style="transform: rotate(258deg);"></div>
+        <div class="scale" style="transform: rotate(264deg);"></div>
+        <div class="scale" style="transform: rotate(270deg);"></div>
+        <div class="scale" style="transform: rotate(276deg);"></div>
+        <div class="scale" style="transform: rotate(282deg);"></div>
+        <div class="scale" style="transform: rotate(288deg);"></div>
+        <div class="scale" style="transform: rotate(294deg);"></div>
+        <div class="scale" style="transform: rotate(300deg);"></div>
+        <div class="scale" style="transform: rotate(306deg);"></div>
+        <div class="scale" style="transform: rotate(312deg);"></div>
+        <div class="scale" style="transform: rotate(318deg);"></div>
+        <div class="scale" style="transform: rotate(324deg);"></div>
+        <div class="scale" style="transform: rotate(330deg);"></div>
+        <div class="scale" style="transform: rotate(336deg);"></div>
+        <div class="scale" style="transform: rotate(342deg);"></div>
+        <div class="scale" style="transform: rotate(348deg);"></div>
+        <div class="scale" style="transform: rotate(354deg);"></div>
+        
+        <!-- 装饰性内圈 -->
+        <div class="decorative-ring-inner"></div>
+        
+        <!-- 秒表表盘 -->
+        <div class="stopwatch-face reset" id="stopwatchFace">
+            <!-- 状态指示器 -->
+            <div class="status-indicator"></div>
+            
+            <!-- 计时器显示 -->
+            <div class="timer-display digital-clock" id="timeDisplay">00:00:00.00</div>
+            
+            <!-- 控制按钮 -->
+            <div class="buttons-container">
+                <button class="control-button start-btn hover-lift" id="startBtn">
+                    <i class="fa fa-play"></i>
+                </button>
+                <button class="control-button pause-btn hover-lift" id="pauseBtn" disabled>
+                    <i class="fa fa-pause"></i>
+                </button>
+                <button class="control-button reset-btn hover-lift" id="resetBtn">
+                    <i class="fa fa-refresh"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 表冠 -->
+        <div class="crown">
+            <div class="crown-dot"></div>
+        </div>
+        
+        <!-- 声音控制图标 -->
+        <div class="sound-icon" id="soundToggle">
+            <i class="fa fa-volume-up"></i>
+        </div>
+        
+        <!-- 底部阴影 -->
+        <div class="stopwatch-shadow"></div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="startSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="pauseSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-player-jumping-in-a-video-game-2043.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="resetSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-failure-arcade-game-2042.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 初始化变量
+        let hours = 0, minutes = 0, seconds = 0, milliseconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let soundEnabled = true;
+        
+        // 获取DOM元素
+        const timeDisplay = document.getElementById('timeDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const startSound = document.getElementById('startSound');
+        const pauseSound = document.getElementById('pauseSound');
+        const resetSound = document.getElementById('resetSound');
+        const stopwatchFace = document.getElementById('stopwatchFace');
+        
+        // 更新时间显示
+        function updateTimeDisplay() {
+            // 格式化时间（补零处理）
+            const formattedHours = String(hours).padStart(2, '0');
+            const formattedMinutes = String(minutes).padStart(2, '0');
+            const formattedSeconds = String(seconds).padStart(2, '0');
+            const formattedMilliseconds = String(Math.floor(milliseconds)).padStart(2, '0');
+            
+            // 更新显示
+            timeDisplay.textContent = `${formattedHours}:${formattedMinutes}:${formattedSeconds}.${formattedMilliseconds}`;
+            
+            // 添加数字跳动动画
+            timeDisplay.classList.add('pulsing');
+            setTimeout(() => {
+                timeDisplay.classList.remove('pulsing');
+            }, 300);
+        }
+        
+        // 播放音效
+        function playSound(sound) {
+            if (soundEnabled) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("无法播放音效:", e));
+            }
+        }
+        
+        // 开始计时
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            
+            // 更新秒表状态
+            stopwatchFace.classList.remove('paused', 'reset');
+            stopwatchFace.classList.add('running');
+            
+            // 添加旋转动画
+            document.querySelector('.decorative-ring').classList.add('rotate-slow');
+            document.querySelector('.decorative-ring-inner').classList.add('rotate-slow');
+            
+            // 播放开始音效
+            playSound(startSound);
+            
+            timerInterval = setInterval(() => {
+                milliseconds += 0.01;
+                
+                if (milliseconds >= 1) {
+                    milliseconds = 0;
+                    seconds++;
+                }
+                
+                if (seconds >= 60) {
+                    seconds = 0;
+                    minutes++;
+                }
+                
+                if (minutes >= 60) {
+                    minutes = 0;
+                    hours++;
+                }
+                
+                updateTimeDisplay();
+            }, 10); // 10毫秒更新一次，实现百分之一秒精度
+        }
+        
+        // 暂停计时
+        function pauseTimer() {
+            if (!isRunning) return;
+            
+            isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            clearInterval(timerInterval);
+            
+            // 更新秒表状态
+            stopwatchFace.classList.remove('running', 'reset');
+            stopwatchFace.classList.add('paused');
+            
+            // 移除旋转动画
+            document.querySelector('.decorative-ring').classList.remove('rotate-slow');
+            document.querySelector('.decorative-ring-inner').classList.remove('rotate-slow');
+            
+            // 播放暂停音效
+            playSound(pauseSound);
+        }
+        
+        // 重置计时
+        function resetTimer() {
+            pauseTimer(); // 先暂停计时器
+            hours = minutes = seconds = milliseconds = 0;
+            updateTimeDisplay();
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            
+            // 更新秒表状态
+            stopwatchFace.classList.remove('running', 'paused');
+            stopwatchFace.classList.add('reset');
+            
+            // 播放重置音效
+            playSound(resetSound);
+        }
+        
+        // 切换音效
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.innerHTML = soundEnabled ? 
+                '<i class="fa fa-volume-up"></i>' : 
+                '<i class="fa fa-volume-off"></i>';
+            
+            // 添加音效切换动画
+            soundToggle.classList.add('scale-in');
+            setTimeout(() => {
+                soundToggle.classList.remove('scale-in');
+            }, 300);
+        }
+        
+        // 绑定事件监听
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        soundToggle.addEventListener('click', toggleSound);
+        
+        // 添加按钮点击效果
+        const buttons = [startBtn, pauseBtn, resetBtn];
+        buttons.forEach(button => {
+            button.addEventListener('mousedown', () => {
+                button.classList.add('button-press');
+            });
+            
+            button.addEventListener('mouseup', () => {
+                button.classList.remove('button-press');
+            });
+            
+            button.addEventListener('mouseleave', () => {
+                button.classList.remove('button-press');
+            });
+        });
+        
+        // 添加页面加载动画
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.stopwatch-container').classList.add('scale-in');
+        });
+    </script>
+</body>
+</html>

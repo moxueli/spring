@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>端午奇缘：接粽子大冒险</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 添加返回按钮样式 */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background-color: #FF85A2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 30;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        .back-button:hover {
+            background-color: #FF6B8B;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .back-button i {
+            font-size: 14px;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #FFF5F7;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 可爱边框装饰 */
+        .border-decoration {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .border-top-left {
+            top: 0;
+            left: 0;
+            width: 150px;
+            height: 150px;
+            background-image: url('https://img.icons8.com/plasticine/100/000000/dragon.png');
+        }
+        .border-top-right {
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background-image: url('https://img.icons8.com/plasticine/100/000000/rice-cake.png');
+        }
+        .border-bottom-left {
+            bottom: 0;
+            left: 0;
+            width: 150px;
+            height: 150px;
+            background-image: url('https://img.icons8.com/plasticine/100/000000/leaf.png');
+        }
+        .border-bottom-right {
+            bottom: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background-image: url('https://img.icons8.com/plasticine/100/000000/rice-ball.png');
+        }
+        
+        .game-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(90deg, #FF85A2, #FFD166, #06D6A0, #118AB2, #073B4C);
+            background-size: 400% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 8s ease infinite;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            border: 4px solid #FF85A2;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            background-color: #FFF;
+        }
+        .game-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* 修改故事屏幕样式 - 缩小背景介绍方框 */
+        #story-screen {
+            background-color: rgba(255, 133, 162, 0.9);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            z-index: 20;
+            border-radius: 16px;
+            width: 70%;
+            max-width: 600px;
+            height: auto;
+            min-height: 300px;
+            margin: auto;
+        }
+        
+        #story-text {
+            font-size: 20px;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            max-width: 90%;
+        }
+        
+        #continue-button {
+            padding: 10px 20px;
+            background-color: #06D6A0;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-top: 10px;
+        }
+        
+        #game-play-screen {
+            display: block;
+        }
+        #score-board {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF85A2;
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #level-board {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #118AB2;
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #restart-button {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 8px 16px;
+            background-color: #FF85A2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #pause-button {
+            position: absolute;
+            bottom: 10px;
+            right: 150px;
+            padding: 8px 16px;
+            background-color: #118AB2;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #player {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background-image: url("images/player.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            cursor: grab;
+            transition: transform 0.1s ease-out;
+            will-change: transform, left;
+            z-index: 5;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+        .zongzi {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-image: url("images/zongzi.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            transition: transform 0.2s;
+            z-index: 4;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.2));
+        }
+        .special-zongzi {
+            filter: brightness(1.2) drop-shadow(0 0 8px gold);
+        }
+        .rare-zongzi {
+            filter: hue-rotate(90deg) drop-shadow(0 0 10px purple);
+        }
+        .particle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.5s;
+            z-index: 3;
+            filter: drop-shadow(0 0 3px white);
+        }
+        .score-popup {
+            position: absolute;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(0);
+            transition: opacity 0.5s, transform 0.5s;
+            z-index: 3;
+            text-shadow: 0 0 3px white;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        .level-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: none;
+        }
+        #bg-1 { background-image: url("images/bg1.jpg"); display: block; }
+        #bg-2 { background-image: url("images/bg2.jpg"); }
+        #bg-3 { background-image: url("images/bg3.jpg"); }
+        #bg-4 { background-image: url("images/bg4.jpg"); }
+        #bg-5 { background-image: url("images/bg5.jpg"); }
+        
+        /* 添加云朵装饰 */
+        .cloud {
+            position: absolute;
+            background-image: url('https://img.icons8.com/plasticine/100/000000/cloud.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.6;
+            z-index: 0;
+            animation: float 15s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(50px) translateY(10px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 添加的返回按钮 -->
+    <a href="games.html" class="back-button">
+        <i class="fas fa-arrow-left"></i>
+        返回游戏列表
+    </a>
+
+    <!-- 边框装饰元素 -->
+    <div class="border-decoration border-top-left"></div>
+    <div class="border-decoration border-top-right"></div>
+    <div class="border-decoration border-bottom-left"></div>
+    <div class="border-decoration border-bottom-right"></div>
+    
+    <!-- 云朵装饰 -->
+    <div class="cloud" style="width: 100px; height: 60px; top: 10%; left: 5%; animation-delay: 0s;"></div>
+    <div class="cloud" style="width: 120px; height: 80px; top: 25%; right: 8%; animation-delay: 2s;"></div>
+    <div class="cloud" style="width: 80px; height: 50px; bottom: 15%; left: 10%; animation-delay: 4s;"></div>
+    <div class="cloud" style="width: 150px; height: 90px; bottom: 30%; right: 5%; animation-delay: 6s;"></div>
+
+    <div class="game-title">端午奇缘：接粽子大冒险</div>
+    <div id="game-container">
+        <div id="story-screen" class="game-screen">
+            <div id="story-text"></div>
+            <button id="continue-button">继续</button>
+        </div>
+        <div id="game-play-screen" class="game-screen">
+            <div id="bg-1" class="level-bg"></div>
+            <div id="bg-2" class="level-bg"></div>
+            <div id="bg-3" class="level-bg"></div>
+            <div id="bg-4" class="level-bg"></div>
+            <div id="bg-5" class="level-bg"></div>
+            <div id="score-board">接到粽子: 0</div>
+            <div id="level-board">关卡: 1</div>
+            <button id="restart-button">重新开始</button>
+            <button id="pause-button">暂停</button>
+            <div id="player"></div>
+        </div>
+    </div>
+
+    <script>
+        // 获取游戏元素
+        const gameContainer = document.getElementById('game-container');
+        const player = document.getElementById('player');
+        const scoreBoard = document.getElementById('score-board');
+        const levelBoard = document.getElementById('level-board');
+        const restartButton = document.getElementById('restart-button');
+        const pauseButton = document.getElementById('pause-button');
+        const storyScreen = document.getElementById('story-screen');
+        const storyText = document.getElementById('story-text');
+        const continueButton = document.getElementById('continue-button');
+        const levelBgs = document.querySelectorAll('.level-bg');
+        
+        // 游戏参数
+        let score = 0;
+        let currentLevel = 1;
+        const totalLevels = 5;
+        const playerSpeed = 15;
+        let zongziSpeed = 5;
+        let zongziInterval = 1000; // 1秒
+        let gameWidth = gameContainer.offsetWidth;
+        let gameHeight = gameContainer.offsetHeight;
+        let playerWidth = 200;
+        let playerHeight = 200;
+        let zongziWidth = 40;
+        let zongziHeight = 40;
+        let zongziTimer;
+        let isGameRunning = false;
+        let isDragging = false;
+        let offsetX = 0;
+        let lastMouseX = 0;
+        let isMovingRight = false;
+        
+        // 音频元素
+        const catchSound = new Audio('catch.mp3');
+        const specialCatchSound = new Audio('special_catch.mp3');
+        const rareCatchSound = new Audio('rare_catch.mp3');
+        const bgMusic = new Audio('bg_music.mp3');
+        const winSound = new Audio('win.wav');
+        const levelUpSound = new Audio('level_up.mp3');
+        bgMusic.loop = true;
+        bgMusic.volume = 0.3;
+        
+        // 粽子类型
+        const ZONGZI_TYPES = {
+            NORMAL: 0,
+            SPECIAL: 1,
+            RARE: 2
+        };
+        
+        // 游戏剧情
+        const stories = [
+            // 关卡1剧情
+            "很久很久以前，端午节的天空突然下起了粽子雨！\n\n为了拯救这个特殊的节日，你必须接住尽可能多的粽子。\n\n准备好开始你的冒险了吗？",
+            
+            // 关卡2剧情
+            "太棒了！你成功地接住了第一波粽子雨！\n\n但是，天空中出现了一些特殊的粽子，接住它们可以获得额外的分数。\n\n让我们继续前进，前往下一个地点！",
+            
+            // 关卡3剧情
+            "你已经证明了自己是一名出色的粽子收集者！\n\n现在，你来到了一个古老的村庄，这里的粽子雨更加密集，速度也更快。\n\n小心那些稀有的金色粽子，它们价值连城！",
+            
+            // 关卡4剧情
+            "你已经接近了这场粽子雨的源头！\n\n在这个神秘的地方，粽子雨变得更加奇特，有些粽子甚至带有魔法属性。\n\n接住它们，解开端午节的秘密！",
+            
+            // 关卡5剧情
+            "你做到了！你已经来到了粽子雨的源头——端午节神殿！\n\n最后一波粽子雨即将来临，这将是最具挑战性的一波。\n\n接住所有的粽子，成为端午节的英雄！"
+        ];
+        
+        // 关卡目标分数
+        const levelTargets = [10, 20, 30, 40, 50];
+        
+        // 显示开始剧情
+        showStory(0);
+        
+        // 监听重新开始按钮
+        restartButton.addEventListener('click', restartGame);
+        
+        // 监听暂停按钮
+        pauseButton.addEventListener('click', togglePause);
+        
+        // 监听继续按钮
+        continueButton.addEventListener('click', () => {
+            if (currentLevel > totalLevels) {
+                restartGame();
+            } else {
+                startLevel(currentLevel);
+            }
+        });
+        
+        // 监听键盘事件
+        document.addEventListener('keydown', handleKeyDown);
+        
+        // 监听拖放事件
+        player.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', dragPlayer);
+        document.addEventListener('mouseup', stopDrag);
+        
+        // 触摸设备支持
+        player.addEventListener('touchstart', startDrag);
+        document.addEventListener('touchmove', dragPlayer);
+        document.addEventListener('touchend', stopDrag);
+        
+        // 显示剧情
+        function showStory(index) {
+            storyScreen.style.display = 'flex';
+            storyText.textContent = '';
+            
+            // 打字效果
+            const text = stories[index];
+            let i = 0;
+            
+            const typingEffect = setInterval(() => {
+                storyText.textContent += text.charAt(i);
+                i++;
+                
+                if (i >= text.length) {
+                    clearInterval(typingEffect);
+                    // 显示继续按钮
+                    continueButton.style.display = 'block';
+                }
+            }, 50);
+        }
+        
+        // 开始关卡
+        function startLevel(level) {
+            storyScreen.style.display = 'none';
+            currentLevel = level;
+            score = 0;
+            updateScore();
+            updateLevel();
+            
+            // 设置关卡背景
+            levelBgs.forEach((bg, index) => {
+                bg.style.display = (index + 1 === level) ? 'block' : 'none';
+            });
+            
+            // 根据关卡调整游戏难度
+            zongziSpeed = 3 + (level * 0.5);
+            zongziInterval = 1000 - ((level - 1) * 100);
+            
+            // 初始化玩家位置
+            playerX = (gameWidth - playerWidth) / 2;
+            updatePlayerPosition();
+            
+            // 清除所有粽子、粒子和分数弹出
+            const zongzis = document.querySelectorAll('.zongzi');
+            zongzis.forEach(zongzi => zongzi.remove());
+            
+            const particles = document.querySelectorAll('.particle');
+            particles.forEach(particle => particle.remove());
+            
+            const scorePopups = document.querySelectorAll('.score-popup');
+            scorePopups.forEach(popup => popup.remove());
+            
+            // 播放背景音乐
+            bgMusic.currentTime = 0;
+            bgMusic.play().catch(e => console.log("无法播放背景音乐:", e));
+            
+            // 开始生成粽子
+            isGameRunning = true;
+            if (zongziTimer) clearInterval(zongziTimer);
+            zongziTimer = setInterval(createZongzi, zongziInterval);
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            currentLevel = 1;
+            showStory(0);
+        }
+        
+        // 键盘控制处理
+        function handleKeyDown(event) {
+            if (!isGameRunning) return;
+            
+            switch (event.key) {
+                case 'ArrowLeft':
+                    movePlayer(-playerSpeed);
+                    isMovingRight = false;
+                    updatePlayerDirection();
+                    break;
+                case 'ArrowRight':
+                    movePlayer(playerSpeed);
+                    isMovingRight = true;
+                    updatePlayerDirection();
+                    break;
+                case ' ':
+                    togglePause();
+                    break;
+            }
+        }
+        
+        // 开始拖动
+        function startDrag(e) {
+            if (!isGameRunning) return;
+            
+            e.preventDefault();
+            isDragging = true;
+            
+            // 计算鼠标/触摸点与玩家的偏移
+            const clientX = e.clientX || e.touches[0].clientX;
+            offsetX = clientX - playerX;
+            lastMouseX = clientX;
+            
+            // 提高拖拽时的响应性
+            player.style.transition = 'none';
+        }
+        
+        // 拖动玩家
+        function dragPlayer(e) {
+            if (!isGameRunning || !isDragging) return;
+            
+            e.preventDefault();
+            
+            // 获取鼠标/触摸位置
+            const clientX = e.clientX || e.touches[0].clientX;
+            const rect = gameContainer.getBoundingClientRect();
+            
+            // 计算移动方向
+            isMovingRight = clientX > lastMouseX;
+            lastMouseX = clientX;
+            updatePlayerDirection();
+            
+            // 计算新位置（居中对齐）
+            let newX = clientX - rect.left - playerWidth / 2;
+            
+            // 边界检查
+            if (newX < 0) newX = 0;
+            if (newX > gameWidth - playerWidth) newX = gameWidth - playerWidth;
+            
+            // 更新位置
+            requestAnimationFrame(() => {
+                playerX = newX;
+                updatePlayerPosition();
+            });
+        }
+        
+        // 停止拖动
+        function stopDrag() {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            
+            // 恢复平滑过渡
+            player.style.transition = 'transform 0.1s ease-out';
+        }
+        
+        // 更新玩家方向
+        function updatePlayerDirection() {
+            player.style.transform = isMovingRight 
+                ? 'translateX(-50%) scaleX(1)' 
+                : 'translateX(-50%) scaleX(-1)';
+        }
+        
+        // 移动玩家
+        function movePlayer(deltaX) {
+            playerX += deltaX;
+            
+            // 边界检查
+            if (playerX < 0) playerX = 0;
+            if (playerX > gameWidth - playerWidth) playerX = gameWidth - playerWidth;
+            
+            requestAnimationFrame(updatePlayerPosition);
+        }
+        
+        // 更新玩家位置
+        function updatePlayerPosition() {
+            player.style.left = playerX + 'px';
+        }
+        
+        // 创建粽子
+        function createZongzi() {
+            if (!isGameRunning) return;
+            
+            const zongzi = document.createElement('div');
+            zongzi.className = 'zongzi';
+            
+            // 随机位置
+            const startX = Math.random() * (gameWidth - zongziWidth);
+            zongzi.style.left = startX + 'px';
+            zongzi.style.top = '0px';
+            
+            // 随机旋转角度
+            const rotation = Math.random() * 360;
+            zongzi.style.transform = `rotate(${rotation}deg)`;
+            
+            // 根据关卡调整粽子类型概率
+            let zongziType = ZONGZI_TYPES.NORMAL;
+            let scoreValue = 1;
+            const rand = Math.random();
+            
+            if (currentLevel >= 2 && rand < 0.25) {
+                zongziType = ZONGZI_TYPES.SPECIAL;
+                zongzi.classList.add('special-zongzi');
+                scoreValue = 2;
+            }
+            
+            if (currentLevel >= 3 && rand < 0.08) {
+                zongziType = ZONGZI_TYPES.RARE;
+                zongzi.classList.add('rare-zongzi');
+                scoreValue = 5;
+            }
+            
+            // 存储粽子类型和分数值
+            zongzi.dataset.type = zongziType;
+            zongzi.dataset.score = scoreValue;
+            
+            gameContainer.appendChild(zongzi);
+            
+            // 粽子下落动画
+            const zongziInterval = setInterval(() => {
+                const currentTop = parseInt(zongzi.style.top);
+                const newTop = currentTop + zongziSpeed;
+                zongzi.style.top = newTop + 'px';
+                
+                // 轻微左右摆动
+                const wiggle = Math.sin(newTop / 20) * 3;
+                zongzi.style.transform = `rotate(${rotation + wiggle}deg)`;
+                
+                // 检查是否接到粽子
+                if (checkCollision(zongzi, startX, newTop)) {
+                    clearInterval(zongziInterval);
+                    createParticles(zongzi.style.left, zongzi.style.top, zongziType);
+                    createScorePopup(zongzi.style.left, zongzi.style.top, scoreValue);
+                    gameContainer.removeChild(zongzi);
+                    playCatchSound(zongziType);
+                    score += scoreValue;
+                    updateScore();
+                    
+                    // 检查是否达到关卡目标
+                    if (score >= levelTargets[currentLevel - 1]) {
+                        levelComplete();
+                    }
+                    return;
+                }
+                
+                // 检查是否出界
+                if (newTop > gameHeight) {
+                    clearInterval(zongziInterval);
+                    gameContainer.removeChild(zongzi);
+                }
+            }, 20);
+        }
+        
+        // 播放接住粽子的音效
+        function playCatchSound(zongziType) {
+            let sound;
+            
+            switch(zongziType) {
+                case ZONGZI_TYPES.SPECIAL:
+                    sound = new Audio('special_catch.mp3');
+                    sound.volume = 0.8;
+                    break;
+                case ZONGZI_TYPES.RARE:
+                    sound = new Audio('rare_catch.mp3');
+                    sound.volume = 0.9;
+                    break;
+                default:
+                    sound = new Audio('catch.mp3');
+                    sound.volume = 0.7;
+            }
+            
+            sound.play().catch(e => console.log("无法播放音效:", e));
+        }
+        
+        // 碰撞检测
+        function checkCollision(zongzi, zongziX, zongziY) {
+            const zongziBottom = zongziY + zongziHeight;
+            const playerTop = gameHeight - playerHeight - 20;
+            
+            if (zongziBottom >= playerTop && zongziBottom <= playerTop + 15) {
+                if (zongziX + zongziWidth > playerX && zongziX < playerX + playerWidth) {
+                    zongzi.style.transform = 'scale(0)';
+                    zongzi.style.opacity = '0';
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // 创建粒子效果
+        function createParticles(x, y, zongziType) {
+            let colors;
+            
+            switch(zongziType) {
+                case ZONGZI_TYPES.SPECIAL:
+                    colors = ['#FFD700', '#FFA500', '#FFFF00', '#FF8C00', '#FF4500'];
+                    break;
+                case ZONGZI_TYPES.RARE:
+                    colors = ['#9400D3', '#4B0082', '#0000FF', '#00FF00', '#FFFF00'];
+                    break;
+                default:
+                    colors = ['#FF5733', '#FFC300', '#DAF7A6', '#C70039', '#900C3F', '#581845'];
+            }
+            
+            const particleCount = zongziType === ZONGZI_TYPES.RARE ? 40 : (zongziType === ZONGZI_TYPES.SPECIAL ? 30 : 25);
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = (parseInt(x) + zongziWidth / 2) + 'px';
+                particle.style.top = (parseInt(y) + zongziHeight / 2) + 'px';
+                
+                gameContainer.appendChild(particle);
+                
+                // 粒子动画
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 6;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                const gravity = 0.1;
+                
+                let particleX = parseInt(particle.style.left);
+                let particleY = parseInt(particle.style.top);
+                
+                const particleInterval = setInterval(() => {
+                    vy += gravity;
+                    particleX += vx;
+                    particleY += vy;
+                    
+                    particle.style.left = particleX + 'px';
+                    particle.style.top = particleY + 'px';
+                    
+                    // 淡出效果
+                    const opacity = 1 - (parseInt(particle.style.top) - parseInt(y)) / 100;
+                    particle.style.opacity = opacity;
+                    
+                    if (opacity <= 0 || particleY > gameHeight) {
+                        clearInterval(particleInterval);
+                        gameContainer.removeChild(particle);
+                    }
+                }, 20);
+            }
+        }
+        
+        // 创建得分弹出动画
+        function createScorePopup(x, y, scoreValue) {
+            const scorePopup = document.createElement('div');
+            scorePopup.className = 'score-popup';
+            scorePopup.textContent = `+${scoreValue}`;
+            
+            if (scoreValue > 2) {
+                scorePopup.style.color = '#9400D3';
+                scorePopup.style.fontSize = '24px';
+            } else if (scoreValue > 1) {
+                scorePopup.style.color = '#FFA500';
+                scorePopup.style.fontSize = '20px';
+            }
+            
+            scorePopup.style.left = (parseInt(x) + zongziWidth / 2) + 'px';
+            scorePopup.style.top = (parseInt(y) - 20) + 'px';
+            
+            gameContainer.appendChild(scorePopup);
+            
+            scorePopup.style.opacity = '1';
+            scorePopup.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                scorePopup.style.opacity = '0';
+                scorePopup.style.transform = 'translateY(-40px)';
+                
+                setTimeout(() => {
+                    gameContainer.removeChild(scorePopup);
+                }, 500);
+            }, 100);
+        }
+        
+        // 更新分数
+        function updateScore() {
+            scoreBoard.textContent = `接到粽子: ${score}/${levelTargets[currentLevel - 1]}`;
+            
+            scoreBoard.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                scoreBoard.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        // 更新关卡显示
+        function updateLevel() {
+            levelBoard.textContent = `关卡: ${currentLevel}/${totalLevels}`;
+        }
+        
+        // 暂停/继续游戏
+        function togglePause() {
+            isGameRunning = !isGameRunning;
+            
+            if (isGameRunning) {
+                zongziTimer = setInterval(createZongzi, zongziInterval);
+                bgMusic.play().catch(e => console.log("无法播放背景音乐:", e));
+                pauseButton.textContent = '暂停';
+            } else {
+                clearInterval(zongziTimer);
+                bgMusic.pause();
+                pauseButton.textContent = '继续';
+            }
+        }
+        
+        // 关卡完成
+        function levelComplete() {
+            isGameRunning = false;
+            clearInterval(zongziTimer);
+            bgMusic.pause();
+            
+            levelUpSound.volume = 0.8;
+            levelUpSound.play().catch(e => console.log("无法播放关卡完成音效:", e));
+            
+            if (currentLevel >= totalLevels) {
+                setTimeout(() => {
+                    storyText.textContent = '';
+                    storyScreen.style.display = 'flex';
+                    
+                    const text = "恭喜你！你成功地完成了所有关卡，拯救了端午节！\n\n你的粽子收集技巧令人惊叹，愿你的生活永远如端午节般丰富多彩！\n\n感谢你的游玩！";
+                    let i = 0;
+                    
+                    const typingEffect = setInterval(() => {
+                        storyText.textContent += text.charAt(i);
+                        i++;
+                        
+                        if (i >= text.length) {
+                            clearInterval(typingEffect);
+                            continueButton.textContent = '再来一次';
+                            continueButton.style.display = 'block';
+                        }
+                    }, 50);
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    currentLevel++;
+                    showStory(currentLevel - 1);
+                }, 1000);
+            }
+        }
+        
+        // 窗口大小变化时更新游戏区域尺寸
+        window.addEventListener('resize', () => {
+            gameWidth = gameContainer.offsetWidth;
+            gameHeight = gameContainer.offsetHeight;
+            
+            if (playerX > gameWidth - playerWidth) {
+                playerX = gameWidth - playerWidth;
+                updatePlayerPosition();
+            }
+        });
+    </script>
+</body>
+</html>

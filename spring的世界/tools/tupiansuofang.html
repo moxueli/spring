@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片缩放工具 - 自定义尺寸</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7EB9', // 更鲜艳的粉色
+                        secondary: '#7AF0FF', // 更亮的蓝色
+                        accent: '#FFD166', // 明亮的黄色
+                        dark: '#5A2D81', // 紫色增加对比度
+                        light: '#FFF9FB', // 非常浅的粉色背景
+                        neutral: {
+                            100: '#FFF0F5',
+                            200: '#FFE5EE',
+                            300: '#FFD6E7',
+                            400: '#FFC2DB',
+                            500: '#FF7EB9',
+                            600: '#FF6BA8',
+                            700: '#FF5797',
+                            800: '#FF4486',
+                            900: '#FF3075',
+                        }
+                    },
+                    fontFamily: {
+                        cute: ['"Comic Sans MS"', '"Marker Felt"', '"Segoe UI Emoji"', 'cursive'],
+                    },
+                    boxShadow: {
+                        'elevation-1': '0 2px 8px rgba(255, 126, 185, 0.2)',
+                        'elevation-2': '0 4px 12px rgba(255, 126, 185, 0.25)',
+                        'elevation-3': '0 8px 24px rgba(255, 126, 185, 0.3)',
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-transform-opacity {
+                transition-property: transform, opacity;
+                transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+                transition-duration: 300ms;
+            }
+            .scale-up-center {
+                transform: scale(1.05);
+            }
+            .bg-grid {
+                background-image: linear-gradient(#FFE5EE 1px, transparent 1px),
+                                linear-gradient(90deg, #FFE5EE 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+            .drop-active {
+                @apply border-primary bg-primary/10;
+            }
+            .drop-active i {
+                @apply text-primary;
+            }
+            .slider-thumb {
+                @apply appearance-none w-6 h-6 rounded-full bg-primary cursor-pointer transition-all duration-200 shadow-md hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary/50;
+            }
+            .slider-track {
+                @apply h-2 rounded-full bg-neutral-200;
+            }
+            .slider-track-highlight {
+                @apply h-2 rounded-full bg-primary;
+            }
+            .bounce {
+                animation: bounce 1s infinite;
+            }
+            @keyframes bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-10px); }
+            }
+            .wiggle {
+                animation: wiggle 0.5s ease-in-out infinite alternate;
+            }
+            @keyframes wiggle {
+                0% { transform: rotate(-5deg); }
+                100% { transform: rotate(5deg); }
+            }
+            .float {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-15px); }
+            }
+            .pulse {
+                animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            @keyframes pulse {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.7; }
+            }
+            .heartbeat {
+                animation: heartbeat 1.5s ease-in-out infinite;
+            }
+            @keyframes heartbeat {
+                0% { transform: scale(1); }
+                25% { transform: scale(1.1); }
+                50% { transform: scale(1); }
+                75% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-cute min-h-screen flex flex-col">
+    <!-- 可爱风格头部 -->
+    <div class="bg-gradient-to-r from-primary to-accent py-8 text-center relative overflow-hidden">
+        <!-- 装饰元素 -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-20">
+            <div class="absolute top-10 left-10 w-16 h-16 rounded-full bg-white float"></div>
+            <div class="absolute top-20 right-20 w-12 h-12 rounded-full bg-white float" style="animation-delay: 0.5s;"></div>
+            <div class="absolute bottom-10 left-1/4 w-8 h-8 rounded-full bg-white float" style="animation-delay: 1s;"></div>
+            <div class="absolute bottom-20 right-1/4 w-10 h-10 rounded-full bg-white float" style="animation-delay: 1.5s;"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex justify-center items-center mb-4">
+                <i class="fa fa-image text-white text-4xl mr-4 bounce"></i>
+                <h1 class="text-4xl font-bold text-white text-shadow">✨ 图片缩放工具 ✨</h1>
+                <i class="fa fa-magic text-white text-4xl ml-4 wiggle"></i>
+            </div>
+            <p class="text-white/90 text-lg max-w-2xl mx-auto">
+                让你的图片变得可爱又完美！调整尺寸，添加背景，一键完成~
+            </p>
+        </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div class="container mx-auto px-4 mt-6">
+        <a href="../tools.html" class="inline-flex items-center text-dark hover:text-primary transition-colors duration-200">
+            <i class="fa fa-arrow-left mr-2 heartbeat"></i>
+            <span class="font-bold">返回工具列表</span>
+        </a>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- 介绍部分 -->
+            <section class="text-center mb-12">
+                <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-dark mb-4">将图片缩放到自定义尺寸</h2>
+                
+                <!-- 尺寸滑块控制器 -->
+                <div class="w-full max-w-md mx-auto mt-4 mb-8">
+                    <div class="flex justify-between text-sm font-medium text-dark mb-2">
+                        <span>10px</span>
+                        <span id="current-size" class="font-bold text-primary">200px</span>
+                        <span>1000px</span>
+                    </div>
+                    <div class="relative">
+                        <div class="slider-track absolute w-full"></div>
+                        <div id="slider-progress" class="slider-track-highlight absolute" style="width: 20%"></div>
+                        <input 
+                            type="range" 
+                            id="size-slider" 
+                            min="10" 
+                            max="1000" 
+                            value="200" 
+                            class="w-full h-2 appearance-none bg-transparent relative z-10"
+                        >
+                    </div>
+                    <p class="text-xs text-dark/70 mt-2">拖动小滑块调整图片尺寸~</p>
+                </div>
+                
+                <p class="text-balance text-dark/80 max-w-2xl mx-auto text-lg">
+                    上传任意尺寸的图片，我们会将它们变成可爱的正方形！非正方形图片会自动添加粉粉的背景哦~
+                </p>
+            </section>
+
+            <!-- 图片处理区域 -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <!-- 左侧：上传区域 -->
+                <div class="bg-white rounded-3xl shadow-elevation-2 p-6 transform transition-all duration-300 hover:shadow-elevation-3 border-2 border-primary/20">
+                    <h3 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                        <i class="fa fa-cloud-upload-alt text-secondary mr-2 pulse"></i>
+                        <span>上传图片</span>
+                        <span class="ml-2 text-sm bg-primary/10 text-primary px-2 py-1 rounded-full">必看</span>
+                    </h3>
+                    
+                    <div id="drop-area" class="border-2 border-dashed border-primary rounded-2xl p-8 text-center transition-all duration-300 hover:border-secondary bg-neutral-100 cursor-pointer">
+                        <input type="file" id="file-input" accept="image/*" class="hidden" multiple>
+                        <div class="relative inline-block">
+                            <i class="fa fa-image text-5xl text-primary transition-all duration-300 hover:scale-110"></i>
+                            <i class="fa fa-heart text-xl text-red-400 absolute -top-2 -right-2 wiggle" style="animation-delay: 0.3s;"></i>
+                        </div>
+                        <p class="text-dark mt-4 mb-2">拖放图片到这里，或者</p>
+                        <button id="upload-btn" class="px-6 py-3 bg-primary hover:bg-secondary text-white font-bold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/50 shadow-md">
+                            <i class="fa fa-folder-open mr-2"></i>选择图片
+                        </button>
+                        <p class="text-sm text-dark/70 mt-4">
+                            <i class="fa fa-check-circle text-secondary mr-1"></i>
+                            支持 JPG, PNG, GIF 格式，最大 10MB/张
+                        </p>
+                    </div>
+                    
+                    <div id="preview-container" class="mt-6 hidden">
+                        <h4 class="text-lg font-medium text-dark mb-3 flex items-center">
+                            <i class="fa fa-images text-secondary mr-2"></i>
+                            <span>原图预览</span>
+                            <span class="ml-2 text-xs bg-accent/20 text-dark px-2 py-1 rounded-full">已选 <span id="selected-count">0</span> 张</span>
+                        </h4>
+                        <div id="preview-gallery" class="bg-grid rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <!-- 预览图将动态添加到这里 -->
+                        </div>
+                        <div class="mt-4 flex justify-between items-center">
+                            <div class="flex items-center">
+                                <i class="fa fa-info-circle text-secondary mr-2"></i>
+                                <span class="text-sm text-dark/70">点击图片右上角可删除</span>
+                            </div>
+                            <button id="remove-all-btn" class="text-dark/70 hover:text-secondary transition-colors duration-200 font-medium">
+                                <i class="fa fa-trash mr-1"></i>全部移除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧：处理结果区域 -->
+                <div class="bg-white rounded-3xl shadow-elevation-2 p-6 transform transition-all duration-300 hover:shadow-elevation-3 border-2 border-secondary/20">
+                    <h3 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                        <i class="fa fa-sparkles text-secondary mr-2 wiggle"></i>
+                        <span>处理结果</span>
+                        <span class="ml-2 text-sm bg-secondary/10 text-dark px-2 py-1 rounded-full">惊喜</span>
+                    </h3>
+                    
+                    <div id="result-container" class="mt-6 hidden">
+                        <h4 class="text-lg font-medium text-dark mb-3 flex items-center">
+                            <i class="fa fa-check-circle text-secondary mr-2 heartbeat"></i>
+                            <span>处理完成啦！</span>
+                            <span class="ml-2 text-xs bg-primary/10 text-dark px-2 py-1 rounded-full">完美</span>
+                        </h4>
+                        <div id="result-gallery" class="bg-grid rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <!-- 处理结果将动态添加到这里 -->
+                        </div>
+                        <div class="mt-4 flex justify-center">
+                            <button id="process-more-btn" class="px-6 py-3 bg-primary hover:bg-secondary text-white font-bold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary/50 shadow-md">
+                                <i class="fa fa-plus mr-2"></i>继续处理更多图片
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 初始状态提示 -->
+                    <div id="initial-state" class="text-center py-12 rounded-2xl bg-neutral-100">
+                        <div class="inline-block relative">
+                            <i class="fa fa-image text-5xl text-primary/30"></i>
+                            <i class="fa fa-search text-xl text-secondary absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                        </div>
+                        <p class="text-dark/60 mt-4">上传图片后，处理结果将显示在这里</p>
+                    </div>
+                    
+                    <!-- 加载状态 -->
+                    <div id="loading-state" class="text-center py-12 hidden">
+                        <div class="inline-flex flex-col items-center">
+                            <div class="relative">
+                                <div class="w-16 h-16 rounded-full bg-primary/10 absolute inset-0 m-auto"></div>
+                                <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
+                            </div>
+                            <p class="text-dark mt-2">
+                                <span class="inline-block mr-1">正在处理图片中</span>
+                                <span class="inline-block animate-pulse">...</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 使用说明 -->
+            <section class="bg-neutral-100 rounded-3xl p-6 mb-12 border-2 border-accent/20">
+                <h3 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                    <i class="fa fa-book text-secondary mr-2 wiggle" style="animation-delay: 0.2s;"></i>
+                    <span>使用说明</span>
+                    <span class="ml-2 text-sm bg-secondary/10 text-dark px-2 py-1 rounded-full">简单三步</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flex flex-col items-center text-center p-4 rounded-2xl transition-all duration-300 hover:bg-white hover:shadow-elevation-1 border-2 border-primary/10">
+                        <div class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center mb-4 relative">
+                            <i class="fa fa-upload text-primary text-2xl"></i>
+                            <span class="absolute -top-2 -right-2 w-6 h-6 bg-accent text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">上传图片</h4>
+                        <p class="text-dark/80 text-sm">选择或拖放多张图片文件</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-4 rounded-2xl transition-all duration-300 hover:bg-white hover:shadow-elevation-1 border-2 border-secondary/10">
+                        <div class="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center mb-4 relative">
+                            <i class="fa fa-magic text-secondary text-2xl"></i>
+                            <span class="absolute -top-2 -right-2 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">自动处理</h4>
+                        <p class="text-dark/80 text-sm">系统会自动将每张图片调整为可爱正方形</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-4 rounded-2xl transition-all duration-300 hover:bg-white hover:shadow-elevation-1 border-2 border-accent/10">
+                        <div class="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center mb-4 relative">
+                            <i class="fa fa-download text-accent text-2xl"></i>
+                            <span class="absolute -top-2 -right-2 w-6 h-6 bg-secondary text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                        </div>
+                        <h4 class="font-bold text-dark mb-2">下载结果</h4>
+                        <p class="text-dark/80 text-sm">点击下载按钮获取处理后的图片</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 常见问题 -->
+            <section class="bg-white rounded-3xl p-6 border-2 border-primary/20">
+                <h3 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                    <i class="fa fa-question-circle text-secondary mr-2 pulse"></i>
+                    <span>常见问题</span>
+                    <span class="ml-2 text-sm bg-primary/10 text-dark px-2 py-1 rounded-full">Q&A</span>
+                </h3>
+                <div class="space-y-4">
+                    <div class="border-b border-primary/20 pb-4">
+                        <div class="flex items-start">
+                            <span class="flex-shrink-0 w-6 h-6 bg-primary/10 text-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                <i class="fa fa-lock text-xs"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-medium text-dark mb-2">图片会被保存到服务器吗？</h4>
+                                <p class="text-dark/80">不会哦！所有处理都在你的电脑上完成，安全又放心~</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-b border-primary/20 pb-4">
+                        <div class="flex items-start">
+                            <span class="flex-shrink-0 w-6 h-6 bg-secondary/10 text-secondary rounded-full flex items-center justify-center mr-3 mt-1">
+                                <i class="fa fa-image text-xs"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-medium text-dark mb-2">支持哪些图片格式？</h4>
+                                <p class="text-dark/80">我们支持JPG、PNG和GIF格式的图片，文件大小不超过10MB/张</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-b border-primary/20 pb-4">
+                        <div class="flex items-start">
+                            <span class="flex-shrink-0 w-6 h-6 bg-accent/10 text-accent rounded-full flex items-center justify-center mr-3 mt-1">
+                                <i class="fa fa-crop text-xs"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-medium text-dark mb-2">如何处理非正方形的图片？</h4>
+                                <p class="text-dark/80">非正方形图片会自动添加可爱的粉色背景，变成完美正方形</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-start">
+                            <span class="flex-shrink-0 w-6 h-6 bg-primary/10 text-primary rounded-full flex items-center justify-center mr-3 mt-1">
+                                <i class="fa fa-star text-xs"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-medium text-dark mb-2">处理后的图片质量如何？</h4>
+                                <p class="text-dark/80">我们会保持最佳质量处理你的图片，但缩小图片可能会导致细节丢失哦</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gradient-to-r from-primary to-secondary text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-image mr-2"></i>
+                        <span>图片缩放工具</span>
+                    </h4>
+                    <p class="text-white/80 text-sm">可爱又实用的图片处理工具，让你的图片变得完美~</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-link mr-2"></i>
+                        <span>快速链接</span>
+                    </h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-white/80 hover:text-white transition-colors duration-200 flex items-center">
+                            <i class="fa fa-home mr-2 text-sm"></i>首页</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-white transition-colors duration-200 flex items-center">
+                            <i class="fa fa-book mr-2 text-sm"></i>使用教程</a></li>
+                        <li><a href="#" class="text-white/80 hover:text-white transition-colors duration-200 flex items-center">
+                            <i class="fa fa-question mr-2 text-sm"></i>常见问题</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-heart mr-2"></i>
+                        <span>联系我们</span>
+                    </h4>
+                    <p class="text-white/80 text-sm mb-4">有任何问题都可以联系我们哦</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-white/80 hover:text-white transition-colors duration-200 text-xl">
+                            <i class="fab fa-weixin"></i>
+                        </a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors duration-200 text-xl">
+                            <i class="fab fa-qq"></i>
+                        </a>
+                        <a href="#" class="text-white/80 hover:text-white transition-colors duration-200 text-xl">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/20 mt-8 pt-6 text-center text-white/60 text-sm">
+                <p>© 2025 可爱图片缩放工具 | 所有权利保留</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 原有JavaScript代码保持不变，只需要修改颜色相关的部分
+        document.addEventListener('DOMContentLoaded', () => {
+            // 获取DOM元素
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const uploadBtn = document.getElementById('upload-btn');
+            const previewContainer = document.getElementById('preview-container');
+            const previewGallery = document.getElementById('preview-gallery');
+            const selectedCount = document.getElementById('selected-count');
+            const removeAllBtn = document.getElementById('remove-all-btn');
+            const resultContainer = document.getElementById('result-container');
+            const resultGallery = document.getElementById('result-gallery');
+            const initialState = document.getElementById('initial-state');
+            const loadingState = document.getElementById('loading-state');
+            const processMoreBtn = document.getElementById('process-more-btn');
+            const sizeSlider = document.getElementById('size-slider');
+            const currentSize = document.getElementById('current-size');
+            const sliderProgress = document.getElementById('slider-progress');
+            
+            // 存储上传的文件和处理结果
+            let uploadedFiles = [];
+            let processedResults = [];
+            let targetSize = 200; // 默认目标尺寸
+            
+            // 初始化滑块
+            initSlider();
+            
+            // 上传按钮点击事件
+            uploadBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // 文件选择事件 - 支持多选
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFiles(e.target.files);
+                }
+            });
+            
+            // 拖放事件处理
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            // 拖放区域高亮效果
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlightDropArea, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlightDropArea, false);
+            });
+            
+            function highlightDropArea() {
+                dropArea.classList.add('drop-active');
+            }
+            
+            function unhighlightDropArea() {
+                dropArea.classList.remove('drop-active');
+            }
+            
+            // 处理拖放文件 - 支持多个文件
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    handleFiles(files);
+                }
+            }
+            
+            // 处理上传的文件
+            function handleFiles(files) {
+                // 过滤出图片文件
+                const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+                
+                if (imageFiles.length === 0) {
+                    alert('请选择图片文件哦~');
+                    return;
+                }
+                
+                // 添加到上传文件列表
+                uploadedFiles = [...uploadedFiles, ...imageFiles];
+                
+                // 更新预览
+                updatePreviewGallery();
+                
+                // 显示预览容器
+                previewContainer.classList.remove('hidden');
+                
+                // 自动处理图片
+                processAllImages();
+            }
+            
+            // 更新预览图库
+            function updatePreviewGallery() {
+                previewGallery.innerHTML = '';
+                document.getElementById('selected-count').textContent = uploadedFiles.length;
+                
+                uploadedFiles.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'relative';
+                        previewItem.innerHTML = `
+                            <div class="aspect-square bg-white rounded-xl overflow-hidden shadow-sm border-2 border-primary/20">
+                                <img src="${e.target.result}" alt="预览图" class="w-full h-full object-contain">
+                            </div>
+                            <button class="remove-preview-btn absolute -top-2 -right-2 bg-white rounded-full w-6 h-6 flex items-center justify-center shadow-md hover:bg-secondary hover:text-white transition-colors duration-200 border-2 border-primary/20" data-index="${index}">
+                                <i class="fa fa-times text-xs"></i>
+                            </button>
+                        `;
+                        previewGallery.appendChild(previewItem);
+                        
+                        // 添加删除按钮事件
+                        previewItem.querySelector('.remove-preview-btn').addEventListener('click', function() {
+                            const idx = parseInt(this.dataset.index);
+                            uploadedFiles.splice(idx, 1);
+                            updatePreviewGallery();
+                            
+                            if (uploadedFiles.length === 0) {
+                                previewContainer.classList.add('hidden');
+                                initialState.classList.remove('hidden');
+                                resultContainer.classList.add('hidden');
+                            }
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            // 处理所有图片
+            function processAllImages() {
+                if (uploadedFiles.length === 0) return;
+                
+                // 显示加载状态
+                showLoading();
+                
+                // 清空之前的结果
+                processedResults = [];
+                
+                // 处理每张图片
+                let processedCount = 0;
+                
+                uploadedFiles.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = new Image();
+                        img.onload = function() {
+                            // 处理图片
+                            const result = processImage(img, file.name);
+                            processedResults.push(result);
+                            
+                            // 检查是否所有图片都处理完成
+                            processedCount++;
+                            if (processedCount === uploadedFiles.length) {
+                                // 所有图片处理完成，显示结果
+                                showResults();
+                            }
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            // 处理单张图片
+            function processImage(img, originalFileName) {
+                // 创建Canvas
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // 设置Canvas尺寸为目标尺寸
+                canvas.width = targetSize;
+                canvas.height = targetSize;
+                
+                // 计算图片宽高比
+                const imageRatio = img.width / img.height;
+                
+                // 清除Canvas（粉色背景）
+                ctx.fillStyle = '#FFE5EE';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 计算图片在Canvas上的位置和大小
+                let x, y, width, height;
+                
+                if (imageRatio >= 1) {
+                    // 图片是横向的（宽 >= 高）
+                    width = targetSize;
+                    height = Math.min(targetSize, targetSize / imageRatio);
+                    x = 0;
+                    y = (targetSize - height) / 2;
+                } else {
+                    // 图片是纵向的（宽 < 高）
+                    height = targetSize;
+                    width = Math.min(targetSize, targetSize * imageRatio);
+                    y = 0;
+                    x = (targetSize - width) / 2;
+                }
+                
+                // 绘制图片到Canvas
+                ctx.drawImage(img, x, y, width, height);
+                
+                // 返回处理结果
+                return {
+                    dataUrl: canvas.toDataURL('image/png'),
+                    originalFileName: originalFileName,
+                    canvas: canvas,
+                    size: targetSize
+                };
+            }
+            
+            // 显示处理结果
+            function showResults() {
+                // 清空结果图库
+                resultGallery.innerHTML = '';
+                
+                // 添加每张处理后的图片
+                processedResults.forEach((result, index) => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-300 hover:shadow-elevation-2 border-2 border-secondary/20';
+                    resultItem.innerHTML = `
+                        <div class="bg-grid p-2 flex justify-center">
+                            <div class="relative" style="width: ${result.size}px; height: ${result.size}px;">
+                                <img src="${result.dataUrl}" alt="处理结果" class="w-full h-full object-contain">
+                                <div class="absolute top-1 right-1 bg-white/80 text-xs px-2 py-1 rounded text-dark backdrop-blur-sm border border-primary/20">
+                                    ${result.size}×${result.size} px
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-sm text-dark truncate">${result.originalFileName}</p>
+                            <button class="download-btn w-full mt-2 px-4 py-2 bg-secondary hover:bg-primary text-white font-bold rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-secondary/50 shadow-md">
+                                <i class="fa fa-download mr-1"></i>下载
+                            </button>
+                        </div>
+                    `;
+                    resultGallery.appendChild(resultItem);
+                    
+                    // 添加下载按钮事件
+                    const downloadBtn = resultItem.querySelector('.download-btn');
+                    downloadBtn.addEventListener('click', function() {
+                        downloadCanvas(result.canvas, getFileNameWithoutExtension(result.originalFileName) + `_${result.size}x${result.size}.png`);
+                    });
+                });
+                
+                // 显示结果容器
+                resultContainer.classList.remove('hidden');
+                initialState.classList.add('hidden');
+                
+                // 隐藏加载状态
+                hideLoading();
+            }
+            
+            // 下载Canvas内容
+            function downloadCanvas(canvas, filename) {
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = canvas.toDataURL('image/png');
+                
+                // 模拟点击下载
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            // 获取不带扩展名的文件名
+            function getFileNameWithoutExtension(fileName) {
+                return fileName.substring(0, fileName.lastIndexOf('.')) || fileName;
+            }
+            
+            // 移除所有图片
+            removeAllBtn.addEventListener('click', () => {
+                uploadedFiles = [];
+                processedResults = [];
+                previewContainer.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+                initialState.classList.remove('hidden');
+            });
+            
+            // 处理更多图片按钮
+            processMoreBtn.addEventListener('click', () => {
+                fileInput.value = '';
+                initialState.classList.remove('hidden');
+                resultContainer.classList.add('hidden');
+            });
+            
+            // 显示加载状态
+            function showLoading() {
+                loadingState.classList.remove('hidden');
+                initialState.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+            }
+            
+            // 隐藏加载状态
+            function hideLoading() {
+                loadingState.classList.add('hidden');
+            }
+            
+            // 初始化滑块
+            function initSlider() {
+                // 设置滑块样式
+                sizeSlider.style.webkitAppearance = 'none';
+                sizeSlider.style.appearance = 'none';
+                sizeSlider.style.height = '8px';
+                sizeSlider.style.borderRadius = '4px';
+                sizeSlider.style.background = 'transparent';
+                sizeSlider.style.outline = 'none';
+                
+                // 创建自定义滑块按钮
+                const style = document.createElement('style');
+                style.textContent = `
+                    #size-slider::-webkit-slider-thumb {
+                        -webkit-appearance: none;
+                        appearance: none;
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 50%;
+                        background: #FF7EB9;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        box-shadow: 0 1px 3px rgba(255, 126, 185, 0.3);
+                    }
+                    
+                    #size-slider::-moz-range-thumb {
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 50%;
+                        background: #FF7EB9;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        box-shadow: 0 1px 3px rgba(255, 126, 185, 0.3);
+                        border: none;
+                    }
+                    
+                    #size-slider::-webkit-slider-thumb:hover,
+                    #size-slider::-moz-range-thumb:hover {
+                        transform: scale(1.1);
+                        box-shadow: 0 2px 5px rgba(255, 126, 185, 0.4);
+                    }
+                    
+                    #size-slider:focus::-webkit-slider-thumb {
+                        box-shadow: 0 0 0 3px rgba(255, 126, 185, 0.3);
+                    }
+                    
+                    #size-slider:focus::-moz-range-thumb {
+                        box-shadow: 0 0 0 3px rgba(255, 126, 185, 0.3);
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // 更新滑块位置和显示
+                updateSlider();
+                
+                // 监听滑块变化
+                sizeSlider.addEventListener('input', function() {
+                    targetSize = parseInt(this.value);
+                    updateSlider();
+                });
+                
+                // 监听滑块变化完成
+                sizeSlider.addEventListener('change', function() {
+                    // 如果已有上传的图片，重新处理
+                    if (uploadedFiles.length > 0) {
+                        processAllImages();
+                    }
+                });
+            }
+            
+            // 更新滑块显示
+            function updateSlider() {
+                const percent = ((targetSize - 10) / (1000 - 10)) * 100;
+                sliderProgress.style.width = `${percent}%`;
+                currentSize.textContent = `${targetSize}px`;
+            }
+            
+            // 添加动画效果
+            dropArea.addEventListener('mouseenter', () => {
+                dropArea.querySelector('i').classList.add('scale-up-center');
+            });
+            
+            dropArea.addEventListener('mouseleave', () => {
+                dropArea.querySelector('i').classList.remove('scale-up-center');
+            });
+            
+            // 添加按钮悬停效果
+            const buttons = document.querySelectorAll('button:not([disabled])');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', () => {
+                    button.classList.add('shadow-lg');
+                });
+                
+                button.addEventListener('mouseleave', () => {
+                    button.classList.remove('shadow-lg');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
